@@ -5,7 +5,7 @@ import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://compliancetracker-app.com'),
-  title: 'Compliance Tracker Software for Businesses | ComplianceTracker',
+  title: 'Compliance Tracker',
   description: 'Track business compliance requirements, organise evidence, assign responsibility, manage corrective actions and monitor deadlines with ComplianceTracker.',
   applicationName: 'ComplianceTracker',
   keywords: ['compliance tracker', 'compliance tracking software', 'business compliance tracker', 'compliance register', 'compliance evidence management', 'compliance action tracking'],

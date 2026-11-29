@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Compliance Tracker Software for Businesses | ComplianceTracker',
+  title: 'Compliance Tracker',
   description:
     'Track business compliance requirements, assign responsibilities, organise supporting evidence and monitor deadlines in one practical compliance tracker.',
   alternates: { canonical: '/' },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     'track compliance requirements',
   ],
   openGraph: {
-    title: 'Compliance Tracker Software for Businesses | ComplianceTracker',
+    title: 'Compliance Tracker',
     description:
       'Organise business requirements, evidence, corrective actions and review dates in one compliance tracking workspace.',
     url: '/',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'Compliance Tracker Software for Businesses | ComplianceTracker',
+    title: 'Compliance Tracker',
     description:
       'Track requirements, organise evidence, assign actions and keep business compliance work visible.',
   },
