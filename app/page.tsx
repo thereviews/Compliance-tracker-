@@ -21,9 +21,9 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Compliance Tracker',
+  title: 'Compliance Tracker Software | Manage Requirements & Evidence',
   description:
-    'Track business compliance requirements, assign responsibilities, organise supporting evidence and monitor deadlines in one practical compliance tracker.',
+    'Track business compliance requirements, assign actions, organise evidence and monitor review dates in one workspace. Keep your compliance work clear and up to date.',
   alternates: { canonical: '/' },
   keywords: [
     'compliance tracker',
@@ -529,6 +529,14 @@ export default function HomePage() {
       'A business compliance tracking workspace for recording requirements, organising supporting evidence, assigning corrective actions and monitoring review dates.',
   };
 
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'ComplianceTracker',
+    alternateName: 'Compliance Tracker',
+    url: 'https://compliancetracker-app.com/',
+  };
+
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -547,6 +555,10 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
       />
       <script
         type="application/ld+json"
