@@ -4,7 +4,7 @@ import PublicPageLayout from '../components/PublicPageLayout';
 
 export const metadata: Metadata = {
   title: 'Compliance Tracker FAQs for Businesses | ComplianceTracker',
-  description: 'Get answers about business compliance tracking, requirements, evidence management, corrective actions, team access, review dates, reminders and reports.',
+  description: 'Get answers about business compliance tracking, requirements, evidence, corrective actions, licence and insurance renewals, expiry reminders, audit logs and team activity.',
   alternates: { canonical: '/faq' },
   keywords: [
     'compliance tracker FAQ',
@@ -13,17 +13,19 @@ export const metadata: Metadata = {
     'compliance register questions',
     'compliance evidence tracking',
     'corrective action tracking',
+    'licence renewal tracking questions',
+    'compliance audit log questions',
   ],
   openGraph: {
     title: 'Compliance Tracker FAQs | ComplianceTracker',
-    description: 'Answers about business compliance tracking, evidence, corrective actions and team workflows in ComplianceTracker.',
+    description: 'Answers about business compliance tracking, evidence, corrective actions, licence renewals, reminders and workspace activity history.',
     url: '/faq',
     type: 'website',
   },
   twitter: {
     card: 'summary',
     title: 'Compliance Tracker FAQs | ComplianceTracker',
-    description: 'Find answers about compliance tracker software and organising business compliance work.',
+    description: 'Find answers about compliance tracking, licence renewals, reminders, audit logs and organising business compliance work.',
   },
 };
 
@@ -84,6 +86,14 @@ const questions = [
     'How do I get started with ComplianceTracker?',
     'Start by identifying the requirements your business wants to track. Add them to your compliance register, assign responsible people, record review dates and attach relevant supporting evidence. You can then use corrective actions and reports to help manage follow-up and review progress.',
   ],
+  [
+    'Can I track business licences, permits and insurance renewals?',
+    'Yes. The Licences & Renewals area lets you record business licences, permits, insurance policies and professional certifications. Keep details such as the issuing authority, reference number, issue date and expiry date together, associate supporting evidence and assign an owner. Renewal reminders help bring upcoming expiry dates and overdue renewals to your attention.',
+  ],
+  [
+    'Does ComplianceTracker keep an audit log of workspace activity?',
+    'Yes. The audit log provides a chronological history of recorded activity in your workspace, including who performed an action and when it happened. This helps your team review changes and understand activity over time.',
+  ],
 ];
 
 export default function FAQPage() {
@@ -91,7 +101,7 @@ export default function FAQPage() {
     <PublicPageLayout
       eyebrow="Frequently asked questions"
       title="Answers to your compliance tracking questions."
-      description="Find out how ComplianceTracker helps businesses record requirements, organise evidence, assign responsibility, manage follow-up actions and review progress."
+      description="Find out how ComplianceTracker helps businesses record requirements, organise evidence, assign responsibility, manage corrective actions, track licence renewals and review workspace activity."
     >
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>

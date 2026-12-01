@@ -117,6 +117,18 @@ const features = [
     title: 'Team workspace',
     text: 'Bring colleagues into a shared workspace with roles and permissions for team collaboration.',
   },
+  {
+    icon: CalendarDays,
+    number: '07',
+    title: 'Licences and renewals',
+    text: 'Record licences, permits, insurance and certifications, then monitor expiry dates and upcoming renewals.',
+  },
+  {
+    icon: Clock3,
+    number: '08',
+    title: 'Audit logs',
+    text: 'Keep a chronological record of workspace activity, including who performed an action and when it happened.',
+  },
 ];
 
 function Brand() {
@@ -176,6 +188,8 @@ function DashboardPreview() {
                 { label: 'Evidence', icon: FileCheck2 },
                 { label: 'Actions', icon: ListChecks },
                 { label: 'Reports', icon: FileText },
+                { label: 'Renewals', icon: CalendarDays },
+                { label: 'Audit Logs', icon: Clock3 },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -433,6 +447,80 @@ function ActionsPreview() {
         ))}
       </div>
       <p className="mt-3 text-center text-[9px] text-slate-400">Illustrative action list</p>
+    </div>
+  );
+}
+
+function RenewalsPreview() {
+  const renewals = [
+    ['Business operating licence', 'City Council', '18 Dec 2026', 'Upcoming', 'bg-amber-50 text-amber-700'],
+    ['Public liability insurance', 'ABC Insurance', '05 Jan 2027', 'Active', 'bg-emerald-50 text-emerald-700'],
+    ['Professional certification', 'Industry Board', '22 Jan 2027', 'Active', 'bg-emerald-50 text-emerald-700'],
+  ];
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-[#e3ebe4] bg-white shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)]">
+      <div className="flex items-center justify-between border-b border-[#edf1ed] px-4 py-4">
+        <div>
+          <p className="text-xs font-bold text-[#263d30]">Licences &amp; renewals</p>
+          <p className="mt-1 text-[10px] text-slate-400">Expiry dates and renewal records</p>
+        </div>
+        <span className="rounded-lg bg-[#174b3b] px-3 py-2 text-[10px] font-semibold text-white">+ Add renewal</span>
+      </div>
+      <div className="grid grid-cols-[1fr_auto] gap-3 bg-[#f8faf8] px-4 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+        <span>Licence or certification</span><span>Expiry</span>
+      </div>
+      {renewals.map(([name, authority, expiry, status, style]) => (
+        <div key={name} className="flex items-center justify-between gap-3 border-t border-[#edf1ed] px-4 py-4">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] font-semibold text-[#34483d] sm:text-[11px]">{name}</p>
+            <p className="mt-1 truncate text-[9px] text-slate-400">{authority}</p>
+            <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold ${style}`}>{status}</span>
+          </div>
+          <span className="shrink-0 text-[9px] font-medium text-slate-600">{expiry}</span>
+        </div>
+      ))}
+      <div className="border-t border-[#edf1ed] bg-[#fbfcfb] px-4 py-3 text-[9px] text-slate-400">
+        Illustrative renewal records
+      </div>
+    </div>
+  );
+}
+
+function AuditLogPreview() {
+  const events = [
+    ['Alex Morgan', 'Updated requirement status', 'Review access permissions', 'Today · 10:42 AM'],
+    ['Jamie Lee', 'Uploaded evidence', 'Staff training record.pdf', 'Today · 09:18 AM'],
+    ['Taylor Reed', 'Created corrective action', 'Review supplier evidence', 'Yesterday · 03:26 PM'],
+  ];
+
+  return (
+    <div className="rounded-2xl border border-[#e3ebe4] bg-white p-4 shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)] sm:p-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs font-bold text-[#263d30]">Audit logs</p>
+          <p className="mt-1 text-[10px] text-slate-400">Workspace activity and change history</p>
+        </div>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263]">
+          <Clock3 className="h-4 w-4" />
+        </span>
+      </div>
+      <div className="mt-5 space-y-4">
+        {events.map(([user, action, record, date]) => (
+          <div key={`${user}-${action}`} className="flex gap-3">
+            <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#edf6ef] text-[9px] font-bold text-[#398263]">
+              {user.split(' ').map(part => part[0]).join('')}
+            </span>
+            <div className="min-w-0 flex-1 border-b border-[#edf1ed] pb-4">
+              <p className="text-[10px] font-semibold text-[#34483d] sm:text-[11px]">{user}</p>
+              <p className="mt-1 text-[10px] text-slate-600">{action}</p>
+              <p className="mt-1 truncate text-[9px] text-slate-400">{record}</p>
+              <p className="mt-2 text-[9px] text-slate-400">{date}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-center text-[9px] text-slate-400">Illustrative activity history</p>
     </div>
   );
 }
@@ -760,6 +848,33 @@ export default function HomePage() {
               reverse
             >
               <ReportsPreview />
+            </ProductShowcase>
+
+            <ProductShowcase
+              eyebrow="05 / LICENCES & RENEWALS"
+              title="Keep licences and renewal dates from slipping through the cracks."
+              description="Maintain a dedicated record of business licences, permits, insurance and certifications. Keep expiry dates, issuing authorities and supporting evidence organised in one place."
+              points={[
+                'Record licence and certification details.',
+                'Monitor expiry dates and upcoming renewals.',
+                'Receive reminders when renewal deadlines approach.',
+              ]}
+            >
+              <RenewalsPreview />
+            </ProductShowcase>
+
+            <ProductShowcase
+              eyebrow="06 / AUDIT LOGS"
+              title="See the history of activity across your workspace."
+              description="Maintain a chronological activity record that helps teams understand who performed an action and when changes were made."
+              points={[
+                'Review recorded workspace activity.',
+                'See who performed an action and when.',
+                'Support accountability with an accessible change history.',
+              ]}
+              reverse
+            >
+              <AuditLogPreview />
             </ProductShowcase>
           </div>
         </div>

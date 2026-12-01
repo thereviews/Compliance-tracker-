@@ -5,7 +5,7 @@ import PublicPageLayout from '../components/PublicPageLayout';
 export const metadata: Metadata = {
   title: 'Compliance Tracker Features for Business Teams | ComplianceTracker',
   description:
-    'Explore compliance tracker features for managing business requirements, assigning owners, organising evidence, following corrective actions and reviewing progress.',
+    'Explore business compliance tracking features for requirements, evidence, corrective actions, licence and insurance renewals, expiry reminders, audit logs and team activity history.',
   alternates: { canonical: '/features' },
   keywords: [
     'compliance tracker features',
@@ -13,11 +13,13 @@ export const metadata: Metadata = {
     'compliance evidence tracking',
     'corrective action tracking',
     'business compliance software',
+    'licence and renewal tracking',
+    'compliance audit logs',
   ],
   openGraph: {
     title: 'Compliance Tracker Features for Business Teams | ComplianceTracker',
     description:
-      'See how to organise requirements, evidence, corrective actions, review dates and team responsibilities in one compliance tracking workspace.',
+      'See how to organise business requirements, evidence, corrective actions, licence renewals, audit history and team responsibilities in one compliance tracking workspace.',
     url: '/features',
     type: 'website',
   },
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'Compliance Tracker Features | ComplianceTracker',
     description:
-      'Explore tools for compliance registers, evidence, corrective actions, deadlines and team responsibilities.',
+      'Explore tools for compliance registers, evidence, corrective actions, licence renewals, audit logs and team responsibilities.',
   },
 };
 
@@ -60,6 +62,16 @@ const features = [
     body:
       'Bring colleagues into a shared workspace. Assign responsibility for records and actions, and use workspace roles and permissions to manage who can access information.',
   },
+  {
+    heading: 'Licences and renewals',
+    body:
+      'Maintain records of business licences, permits, insurance policies and professional certifications. Record issuing authorities, reference numbers and expiry dates, then use renewal reminders to help prepare for upcoming deadlines.',
+  },
+  {
+    heading: 'Audit logs and activity history',
+    body:
+      'Review a chronological record of activity across your workspace. See who performed an action and when it happened, helping your team understand changes and maintain accountability.',
+  },
 ];
 
 const workflow = [
@@ -85,7 +97,7 @@ const workflow = [
     number: '04',
     title: 'Follow up and review',
     body:
-      'Create corrective actions when work remains outstanding, monitor their progress and use reports to review the overall position.',
+      'Create corrective actions when work remains outstanding, monitor their progress and use reports to review the overall position. Track licence and certification expiry dates alongside other deadlines, and consult the activity history to understand changes made across the workspace.',
   },
 ];
 
@@ -237,6 +249,8 @@ export default function FeaturesPage() {
             'Action tracking for issues, gaps and outstanding follow-up work.',
             'Review dates and reminders to help teams keep work moving.',
             'Reports that make it easier to review progress and identify outstanding items.',
+            'Licence and renewal records with expiry dates and reminders for upcoming deadlines.',
+            'An audit history showing workspace activity, including who performed actions and when.',
           ].map((item) => (
             <li key={item} className="flex gap-3 rounded-xl border border-slate-200/80 bg-white p-4 text-sm leading-6 text-slate-600">
               <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-700" />

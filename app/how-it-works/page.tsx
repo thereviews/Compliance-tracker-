@@ -14,7 +14,7 @@ import PublicPageLayout from '../components/PublicPageLayout';
 export const metadata: Metadata = {
   title: 'How Compliance Tracking Works: A Business Guide | ComplianceTracker',
   description:
-    'Learn how business compliance tracking works, from recording requirements and assigning owners to organising evidence, following corrective actions and reviewing progress.',
+    'Learn how to organise business compliance tracking, including requirements, evidence, corrective actions, licence renewals, expiry reminders and workspace activity history.',
   alternates: { canonical: '/how-it-works' },
   keywords: [
     'how compliance tracking works',
@@ -22,11 +22,13 @@ export const metadata: Metadata = {
     'compliance tracking process',
     'how to track business compliance',
     'compliance tracking software',
+    'licence renewal tracking',
+    'compliance activity history',
   ],
   openGraph: {
     title: 'How Compliance Tracking Works: A Business Guide | ComplianceTracker',
     description:
-      'Understand the practical compliance tracking process: record requirements, assign responsibility, connect evidence and review outstanding work.',
+      'Understand how to record requirements, organise evidence, manage corrective actions, monitor licence renewals and review workspace activity.',
     url: '/how-it-works',
     type: 'website',
   },
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'How Compliance Tracking Works | ComplianceTracker',
     description:
-      'Follow a practical process for organising business requirements, evidence, corrective actions and review dates.',
+      'Follow a practical process for tracking business requirements, evidence, corrective actions, licence renewals and workspace activity.',
   },
 };
 
@@ -74,9 +76,9 @@ const steps = [
     label: 'Review your position',
     title: 'Monitor compliance status and outstanding work',
     description:
-      'Use workspace summaries and compliance reports to review recorded statuses, identify items needing attention and keep upcoming review dates in view. Regular reviews help your team decide what needs to happen next.',
+      'Use workspace summaries and compliance reports to review recorded statuses, identify items needing attention and keep upcoming review dates in view. Monitor expiry dates for licences, permits, insurance and certifications, and consult the activity history to understand changes made across the workspace.',
     outcome:
-      'A more organised view of recorded progress, upcoming reviews and outstanding tasks.',
+      'A clearer view of compliance progress, renewal deadlines, outstanding tasks and recorded workspace activity.',
     icon: ChartNoAxesCombined,
   },
 ];
@@ -101,6 +103,16 @@ const trackingBenefits = [
     title: 'More structured reviews',
     body:
       'Bring register records, evidence and outstanding work into a process your team can review regularly.',
+  },
+  {
+    title: 'Renewal visibility',
+    body:
+      'Keep licence, permit, insurance and certification expiry dates visible, with reminders to help your team prepare for renewals.',
+  },
+  {
+    title: 'Activity history',
+    body:
+      'Review who performed recorded workspace actions and when, giving your team a clearer history of changes and activity.',
   },
 ];
 
