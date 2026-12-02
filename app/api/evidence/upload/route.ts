@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthClient } from '@/lib/supabase';
-import { ai, complianceExtractionSchema } from '@/lib/gemini';
+import { ai, complianceExtractionSchema, renewalExtractionSchema } from '@/lib/gemini';
 
 export const runtime = 'nodejs';
 
@@ -135,6 +135,16 @@ export async function POST(req: Request) {
     const requestedFileName = payload.fileName;
     const requestedFileSize = payload.fileSize;
     const requestedContentType = payload.contentType;
+
+    const documentPurpose =
+      payload.documentPurpose === undefined ? 'evidence' : payload.documentPurpose;
+
+    if (documentPurpose !== 'evidence' && documentPurpose !== 'renewal') {
+      return NextResponse.json(
+        { error: 'Invalid document purpose.' },
+        { status: 400 }
+      );
+    }
 
     const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -383,7 +393,14 @@ export async function POST(req: Request) {
         parts: [
           documentContent,
           {
-            text:
+            text: documentPurpose === 'renewal'
+              ? 'Analyze this document as a business licence, operating permit, insurance policy, professional certification, training certificate, or other renewable document. Extract only facts explicitly supported by the document. ' +
+                'Extract the official title, category, issuing authority, reference number, issue date, expiry date, and a concise factual compliance summary. ' +
+                'Choose exactly one category: Business Licence, Insurance, Operating Permit, Professional Certification, Training Certificate, Other. ' +
+                'For missing or ambiguous title, authority, reference number, issue date, or expiry date, return exactly "Not found in document". ' +
+                'Use YYYY-MM-DD dates. Never infer an expiry date or confuse unrelated dates with issue or expiry dates. Do not invent a responsible person. The user will select the responsible person and any related requirement during review. ' +
+                'Be conservative and accurate. The extracted details will be reviewed by the user before a renewal record is created.'
+              :
               'Analyze this compliance document. It may be a policy, regulatory document, audit report, contract, security questionnaire, or vendor questionnaire. ' +
               'Extract its title, document type, obligation source, compliance summary, suggested actions, and proposed individual compliance requirements. ' +
 
@@ -402,7 +419,7 @@ export async function POST(req: Request) {
       }],
       config: {
         responseMimeType: 'application/json',
-        responseSchema: complianceExtractionSchema
+        responseSchema: documentPurpose === 'renewal' ? renewalExtractionSchema : complianceExtractionSchema
       }
     }));
 

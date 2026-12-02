@@ -184,6 +184,59 @@ async function claimActionReminder(
   return retried.data?.id || null;
 }
 
+
+async function claimRenewalReminder(
+  reminder: {
+    workspace_id: string;
+    renewal_id: string;
+    recipient_user_id: string;
+    reminder_days: number;
+    deadline: string;
+    recipient_email: string;
+  }
+): Promise<string | null> {
+  const inserted = await supabaseAdmin
+    .from('compliance_renewal_reminder_logs')
+    .insert(reminder)
+    .select('id')
+    .maybeSingle();
+
+  if (!inserted.error && inserted.data?.id) {
+    return inserted.data.id;
+  }
+
+  if (inserted.error?.code !== '23505') {
+    throw new Error(
+      inserted.error?.message || 'Could not create renewal reminder log'
+    );
+  }
+
+  // Match the actual unique index:
+  // renewal_id, deadline, reminder_days, recipient_email.
+  const retried = await supabaseAdmin
+    .from('compliance_renewal_reminder_logs')
+    .update({
+      status: 'pending',
+      recipient_user_id: reminder.recipient_user_id,
+      recipient_email: reminder.recipient_email,
+      error_message: null,
+      sent_at: null,
+    })
+    .eq('renewal_id', reminder.renewal_id)
+    .eq('deadline', reminder.deadline)
+    .eq('reminder_days', reminder.reminder_days)
+    .eq('recipient_email', reminder.recipient_email)
+    .eq('status', 'failed')
+    .select('id')
+    .maybeSingle();
+
+  if (retried.error) {
+    throw new Error(retried.error.message);
+  }
+
+  return retried.data?.id || null;
+}
+
 export async function GET(req: Request) {
   try {
     const cronSecret = process.env.CRON_SECRET;
@@ -707,11 +760,283 @@ export async function GET(req: Request) {
       }
     }
 
+
+    // Process reminders for licences and renewals.
+    const { data: renewals, error: renewalsError } = await supabaseAdmin
+      .from('compliance_renewals')
+      .select(
+        'id, workspace_id, title, category, issuing_authority, reference_number, expiry_date, owner_id'
+      )
+      .not('expiry_date', 'is', null);
+
+    if (renewalsError) {
+      throw new Error(renewalsError.message);
+    }
+
+    let checkedRenewals = 0;
+    let sentRenewalReminders = 0;
+    let failedRenewalReminders = 0;
+    let skippedRenewalReminders = 0;
+
+    for (const renewal of renewals || []) {
+      if (!renewal.expiry_date) continue;
+
+      checkedRenewals++;
+
+      const expiryDate = String(renewal.expiry_date).slice(0, 10);
+      const daysUntil = getDaysUntil(expiryDate, today);
+
+      let reminderDays: number | null = null;
+
+      if (daysUntil < 0) {
+        reminderDays = -1;
+      } else if (REMINDER_DAYS.includes(daysUntil)) {
+        reminderDays = daysUntil;
+      }
+
+      if (reminderDays === null) continue;
+
+      let memberships: { user_id: string }[] = [];
+
+      if (renewal.owner_id) {
+        const { data, error } = await supabaseAdmin
+          .from('workspace_members')
+          .select('user_id')
+          .eq('workspace_id', renewal.workspace_id)
+          .eq('user_id', renewal.owner_id)
+          .maybeSingle();
+
+        if (error) {
+          console.error('[RENEWAL REMINDER MEMBERSHIP ERROR]', error);
+          failed++;
+          failedRenewalReminders++;
+          continue;
+        }
+
+        if (data) memberships = [data];
+      } else {
+        const { data, error } = await supabaseAdmin
+          .from('workspace_members')
+          .select('user_id')
+          .eq('workspace_id', renewal.workspace_id)
+          .eq('role', 'Owner');
+
+        if (error) {
+          console.error('[RENEWAL REMINDER OWNER LOOKUP ERROR]', error);
+          failed++;
+          failedRenewalReminders++;
+          continue;
+        }
+
+        memberships = data || [];
+      }
+
+      if (memberships.length === 0) {
+        skipped++;
+        skippedRenewalReminders++;
+        continue;
+      }
+
+      for (const membership of memberships) {
+        const { data: authData, error: authError } =
+          await supabaseAdmin.auth.admin.getUserById(membership.user_id);
+
+        const recipientEmail = authData?.user?.email;
+
+        if (authError || !recipientEmail) {
+          console.error(
+            '[RENEWAL REMINDER RECIPIENT ERROR]',
+            membership.user_id,
+            authError?.message || 'No registered email'
+          );
+          skipped++;
+          skippedRenewalReminders++;
+          continue;
+        }
+
+        const logId = await claimRenewalReminder({
+          workspace_id: renewal.workspace_id,
+          renewal_id: renewal.id,
+          recipient_user_id: membership.user_id,
+          reminder_days: reminderDays,
+          deadline: expiryDate,
+          recipient_email: recipientEmail,
+        });
+
+        if (!logId) continue;
+
+        const title = renewal.title || 'Licence or renewal';
+        const category = renewal.category || 'Not set';
+        const issuingAuthority = renewal.issuing_authority || '';
+        const referenceNumber = renewal.reference_number || '';
+
+        const fullName =
+          typeof authData?.user?.user_metadata?.full_name === 'string'
+            ? authData.user.user_metadata.full_name.trim()
+            : '';
+        const firstName = fullName ? fullName.split(/\s+/)[0] : '';
+        const greeting = firstName ? `Hello ${firstName},` : 'Hello,';
+
+        let timing = '';
+
+        if (reminderDays === -1) {
+          timing = 'This licence or renewal has expired.';
+        } else if (reminderDays === 0) {
+          timing = 'This licence or renewal expires today.';
+        } else {
+          timing = `This licence or renewal expires in ${reminderDays} days.`;
+        }
+
+        const appUrl =
+          process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
+
+        const dashboardUrl = appUrl
+          ? `${appUrl.replace(/\/$/, '')}/dashboard?workspaceId=${encodeURIComponent(renewal.workspace_id)}&tab=renewals`
+          : null;
+
+        const safeGreeting = escapeHtml(greeting);
+        const safeTitle = escapeHtml(title);
+        const safeCategory = escapeHtml(category);
+        const safeAuthority = escapeHtml(issuingAuthority);
+        const safeReference = escapeHtml(referenceNumber);
+        const safeDeadline = escapeHtml(expiryDate);
+        const safeTiming = escapeHtml(timing);
+
+        const text = [
+          greeting,
+          '',
+          timing,
+          '',
+          `Licence / renewal: ${title}`,
+          `Category: ${category}`,
+          issuingAuthority ? `Issuing authority: ${issuingAuthority}` : '',
+          referenceNumber ? `Reference number: ${referenceNumber}` : '',
+          `Expiry date: ${expiryDate}`,
+          dashboardUrl ? `Review renewals: ${dashboardUrl}` : '',
+          '',
+          'ComplianceTracker',
+        ].filter(Boolean).join('\n');
+
+        const html = `
+          <div style="margin:0;padding:32px 16px;background-color:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#263238;">
+            <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e9ed;border-radius:12px;overflow:hidden;">
+              <div style="padding:24px 32px;background-color:#ffffff;border-bottom:1px solid #edf0f2;">
+                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#16845b;">ComplianceTracker</div>
+                <div style="margin-top:5px;font-size:13px;color:#718096;">Stay on top of your compliance</div>
+              </div>
+              <div style="padding:30px 32px;">
+                <p style="margin:0 0 20px;font-size:15px;">${safeGreeting}</p>
+                <h1 style="margin:0 0 14px;font-size:23px;line-height:1.3;color:#1f2937;">Licence and renewal reminder</h1>
+                <div style="margin:0 0 24px;padding:14px 16px;background-color:#f0f8f4;border-left:4px solid #16845b;border-radius:4px;">
+                  <p style="margin:0;font-size:15px;font-weight:600;color:#245b43;">${safeTiming}</p>
+                </div>
+                <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#536170;">Here are the details of the licence or renewal that needs your attention:</p>
+                <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">
+                  <tr>
+                    <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#718096;width:130px;">Licence / renewal</td>
+                    <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#263238;font-weight:600;">${safeTitle}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#718096;">Category</td>
+                    <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#263238;">${safeCategory}</td>
+                  </tr>
+                  ${issuingAuthority ? `
+                    <tr>
+                      <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#718096;">Issuing authority</td>
+                      <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#263238;">${safeAuthority}</td>
+                    </tr>
+                  ` : ''}
+                  ${referenceNumber ? `
+                    <tr>
+                      <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#718096;">Reference number</td>
+                      <td style="padding:12px 0;border-bottom:1px solid #edf0f2;color:#263238;">${safeReference}</td>
+                    </tr>
+                  ` : ''}
+                  <tr>
+                    <td style="padding:12px 0;color:#718096;">Expiry date</td>
+                    <td style="padding:12px 0;color:#263238;font-weight:600;">${safeDeadline}</td>
+                  </tr>
+                </table>
+                ${dashboardUrl ? `
+                  <div style="margin:28px 0 8px;text-align:center;">
+                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#16845b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review renewals</a>
+                  </div>
+                ` : ''}
+                <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#718096;">Please review this licence or renewal and arrange any necessary renewal before it expires.</p>
+              </div>
+              <div style="padding:20px 32px;background-color:#f8faf9;border-top:1px solid #edf0f2;">
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">This is an automated reminder from ComplianceTracker. You are receiving it because of your workspace membership.</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        try {
+          await sendReminderEmail({
+            to: recipientEmail,
+            subject: `Licence / renewal reminder: ${title}`,
+            text,
+            html,
+          });
+        } catch (emailError: unknown) {
+          const message = emailError instanceof Error
+            ? emailError.message
+            : 'Email delivery failed';
+
+          const { error: failureUpdateError } = await supabaseAdmin
+            .from('compliance_renewal_reminder_logs')
+            .update({
+              status: 'failed',
+              error_message: message.slice(0, 1000),
+            })
+            .eq('id', logId);
+
+          if (failureUpdateError) {
+            console.error(
+              '[RENEWAL REMINDER FAILURE LOG UPDATE ERROR]',
+              failureUpdateError
+            );
+          }
+
+          console.error('[RENEWAL REMINDER EMAIL FAILED]', emailError);
+          failed++;
+          failedRenewalReminders++;
+          continue;
+        }
+
+        const { error: sentUpdateError } = await supabaseAdmin
+          .from('compliance_renewal_reminder_logs')
+          .update({
+            status: 'sent',
+            sent_at: new Date().toISOString(),
+            error_message: null,
+          })
+          .eq('id', logId);
+
+        if (sentUpdateError) {
+          console.error(
+            '[RENEWAL REMINDER SENT STATUS UPDATE ERROR]',
+            sentUpdateError
+          );
+          failed++;
+          failedRenewalReminders++;
+          continue;
+        }
+
+        sent++;
+        sentRenewalReminders++;
+      }
+    }
+
     return NextResponse.json({
       success: true,
       checkedDate: today,
       checkedRequirements: checked,
       checkedActions,
+      checkedRenewals,
+      sentRenewalReminders,
+      failedRenewalReminders,
+      skippedRenewalReminders,
       sent,
       failed,
       skipped,

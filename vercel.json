@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/reminders",
-      "schedule": "11 5 * * *"
+      "schedule": "10 14 * * *"
     }
   ]
 }

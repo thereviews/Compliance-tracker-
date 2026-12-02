@@ -289,6 +289,8 @@ export function UploadEvidenceModal({
 
       // Evidence is now saved. Do not remove its Storage object.
       uploadedFilePath = null;
+      setEvidenceId(json.evidence.id);
+
 
       // Existing requirement selected: finish without creating new proposals.
       if (selectedReqId) {
@@ -550,6 +552,7 @@ export function UploadEvidenceModal({
                   ))}
                 </select>
               </div>
+
 
               <button
                 type="submit"

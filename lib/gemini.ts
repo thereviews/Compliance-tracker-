@@ -88,3 +88,47 @@ export const complianceExtractionSchema = {
     "proposed_requirements"
   ]
 };
+
+
+export const renewalExtractionSchema = {
+  type: Type.OBJECT,
+  properties: {
+    title: {
+      type: Type.STRING,
+      description: "The official name of the licence, permit, insurance policy, certification, or other renewable document. Return exactly 'Not found in document' if not explicitly stated."
+    },
+    category: {
+      type: Type.STRING,
+      description: "Choose exactly one: Business Licence, Insurance, Operating Permit, Professional Certification, Training Certificate, Other. Choose Other if the document does not clearly fit another category."
+    },
+    issuing_authority: {
+      type: Type.STRING,
+      description: "The government body, insurer, professional body, training provider, or other organization that issued the document. Return exactly 'Not found in document' if absent."
+    },
+    reference_number: {
+      type: Type.STRING,
+      description: "The official licence, policy, certificate, or permit reference number. Return exactly 'Not found in document' if absent."
+    },
+    issue_date: {
+      type: Type.STRING,
+      description: "Explicit issue or effective date in YYYY-MM-DD format. Return exactly 'Not found in document' if absent or ambiguous. Do not substitute another date."
+    },
+    expiry_date: {
+      type: Type.STRING,
+      description: "Explicit expiry, expiration, or valid-until date in YYYY-MM-DD format. Return exactly 'Not found in document' if absent or ambiguous. Do not infer it from an issue date or validity period."
+    },
+    compliance_summary: {
+      type: Type.STRING,
+      description: "A concise factual summary of the document, including its purpose and validity details where explicitly stated."
+    }
+  },
+  required: [
+    "title",
+    "category",
+    "issuing_authority",
+    "reference_number",
+    "issue_date",
+    "expiry_date",
+    "compliance_summary"
+  ]
+};

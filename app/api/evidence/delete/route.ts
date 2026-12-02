@@ -96,6 +96,27 @@ export async function DELETE(req: Request) {
       );
     }
 
+    // Prevent deletion while this evidence is linked to a renewal.
+    const { data: linkedRenewal, error: renewalLookupError } = await supabase
+      .from('compliance_renewals')
+      .select('id, title')
+      .eq('workspace_id', workspaceId)
+      .eq('evidence_id', evidenceId)
+      .limit(1)
+      .maybeSingle();
+
+    if (renewalLookupError) throw renewalLookupError;
+
+    if (linkedRenewal) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `This evidence is linked to the renewal "${linkedRenewal.title}". Unlink it from the renewal before deleting the document.`
+        },
+        { status: 409 }
+      );
+    }
+
     // Remove the Storage file first. If this fails, preserve the
     // database record so the user can safely retry the deletion.
     let storageDeleted = false;

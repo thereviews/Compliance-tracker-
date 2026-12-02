@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { supabase, getAuthHeaders } from '@/lib/supabase-client';
 import { ShieldCheck, Upload, Plus, CheckCircle, Clock, AlertCircle, FileText, BarChart3, Settings, Users, UserRound, LogOut, LayoutDashboard, Menu, X, Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleAlert, FileCheck2, FileWarning, ListTodo, Pencil, Trash2 } from 'lucide-react';
 import { UploadEvidenceModal } from '@/components/UploadEvidenceModal';
+import { UploadRenewalModal } from '@/components/UploadRenewalModal';
 import { toast } from 'sonner';
 
 
@@ -17,7 +18,7 @@ const SkeletonBlock = ({ className = '' }: { className?: string }) => (
 
 export default function Dashboard() {
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'register' | 'evidence' | 'actions' | 'reports' | 'activity' | 'settings' | 'account'>(
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'register' | 'evidence' | 'renewals' | 'actions' | 'reports' | 'activity' | 'settings' | 'account'>(
     pathname === '/settings' ? 'account' : 'dashboard'
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -110,17 +111,35 @@ export default function Dashboard() {
   const [actionSearch, setActionSearch] = useState('');
   const [actionStatusFilter, setActionStatusFilter] = useState('all');
   const [actionAssignmentFilter, setActionAssignmentFilter] = useState('all');
+  const [renewalSearch, setRenewalSearch] = useState('');
+  const [renewalStatusFilter, setRenewalStatusFilter] = useState('all');
+  const [showRenewalForm, setShowRenewalForm] = useState(false);
+  const [editingRenewalId, setEditingRenewalId] = useState<string | null>(null);
+  const [savingRenewal, setSavingRenewal] = useState(false);
+  const [deletingRenewalId, setDeletingRenewalId] = useState<string | null>(null);
+  const [renewalTitle, setRenewalTitle] = useState('');
+  const [renewalCategory, setRenewalCategory] = useState('Business Licence');
+  const [renewalAuthority, setRenewalAuthority] = useState('');
+  const [renewalReference, setRenewalReference] = useState('');
+  const [renewalIssueDate, setRenewalIssueDate] = useState('');
+  const [renewalExpiryDate, setRenewalExpiryDate] = useState('');
+  const [renewalOwnerId, setRenewalOwnerId] = useState('');
+  const [renewalRequirementId, setRenewalRequirementId] = useState('');
+  const [renewalEvidenceId, setRenewalEvidenceId] = useState('');
   const [evidence, setEvidence] = useState<any[]>([]);
   const [deletingEvidenceId, setDeletingEvidenceId] = useState<string | null>(null);
   const [actions, setActions] = useState<any[]>([]);
+  const [renewals, setRenewals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [isEvidenceUploadOpen, setIsEvidenceUploadOpen] = useState(false);
+  const [isRenewalUploadOpen, setIsRenewalUploadOpen] = useState(false);
 
   const [showActionForm, setShowActionForm] = useState(false);
   const [editingActionId, setEditingActionId] = useState<string | null>(null);
   const [deletingActionId, setDeletingActionId] = useState<string | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState<{
-    type: 'action' | 'evidence' | 'requirement';
+    type: 'action' | 'evidence' | 'requirement' | 'renewal';
     id: string;
     title: string;
     description: string;
@@ -149,7 +168,7 @@ export default function Dashboard() {
 
   const getCachedWorkspaceSection = (
     wsId: string,
-    section: 'requirements' | 'evidence' | 'actions'
+    section: 'requirements' | 'evidence' | 'actions' | 'renewals'
   ): any[] | null => {
     const key = `${wsId}:${section}`;
     const cached = workspaceDataCache.current.get(key);
@@ -166,7 +185,7 @@ export default function Dashboard() {
 
   const setCachedWorkspaceSection = (
     wsId: string,
-    section: 'requirements' | 'evidence' | 'actions',
+    section: 'requirements' | 'evidence' | 'actions' | 'renewals',
     data: any[]
   ) => {
     workspaceDataCache.current.set(`${wsId}:${section}`, {
@@ -177,7 +196,7 @@ export default function Dashboard() {
 
   const invalidateWorkspaceCache = (
     wsId: string,
-    ...sections: Array<'requirements' | 'evidence' | 'actions'>
+    ...sections: Array<'requirements' | 'evidence' | 'actions' | 'renewals'>
   ) => {
     sections.forEach((section) => {
       workspaceDataCache.current.delete(`${wsId}:${section}`);
@@ -268,7 +287,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if ((activeTab === 'settings' || activeTab === 'actions' || activeTab === 'register' || activeTab === 'activity') && workspace?.id) {
+    if ((activeTab === 'settings' || activeTab === 'actions' || activeTab === 'register' || activeTab === 'activity' || activeTab === 'renewals') && workspace?.id) {
       loadTeamMembers(workspace.id);
     }
   }, [activeTab, workspace?.id]);
@@ -339,7 +358,7 @@ export default function Dashboard() {
       const requestedRequirementId = requestedParams.get('requirementId');
       const requestedActionId = requestedParams.get('actionId');
 
-      if (requestedTab === 'register' || requestedTab === 'actions') {
+      if (requestedTab === 'register' || requestedTab === 'actions' || requestedTab === 'renewals') {
         setActiveTab(requestedTab);
       }
 
@@ -535,6 +554,7 @@ export default function Dashboard() {
     setRequirements([]);
     setEvidence([]);
     setActions([]);
+    setRenewals([]);
     setTeamMembers([]);
     setActivityLogs([]);
     setActivityError('');
@@ -905,22 +925,22 @@ export default function Dashboard() {
 
   const loadWorkspaceData = async (
     wsId: string,
-    sections: Array<'requirements' | 'evidence' | 'actions'> = [
+    sections: Array<'requirements' | 'evidence' | 'actions' | 'renewals'> = [
       'requirements',
       'evidence',
-      'actions'
+      'actions',
+      'renewals'
     ]
   ) => {
     let shouldLoadRequirements = sections.includes('requirements');
     let shouldLoadEvidence = sections.includes('evidence');
     let shouldLoadActions = sections.includes('actions');
+    let shouldLoadRenewals = sections.includes('renewals');
 
     const isFullLoad =
       shouldLoadRequirements && shouldLoadEvidence && shouldLoadActions;
 
-    const requestId = isFullLoad
-      ? ++workspaceDataRequest.current
-      : workspaceDataRequest.current;
+    const requestId = ++workspaceDataRequest.current;
 
     if (isFullLoad) setLoading(true);
 
@@ -936,6 +956,9 @@ export default function Dashboard() {
         : null;
       const cachedActions = shouldLoadActions
         ? getCachedWorkspaceSection(wsId, 'actions')
+        : null;
+      const cachedRenewals = shouldLoadRenewals
+        ? getCachedWorkspaceSection(wsId, 'renewals')
         : null;
 
       if (cachedRequirements !== null) {
@@ -953,16 +976,22 @@ export default function Dashboard() {
         shouldLoadActions = false;
       }
 
+      if (cachedRenewals !== null) {
+        setRenewals(cachedRenewals);
+        shouldLoadRenewals = false;
+      }
+
       if (
         isFullLoad &&
         !shouldLoadRequirements &&
         !shouldLoadEvidence &&
-        !shouldLoadActions
+        !shouldLoadActions &&
+        !shouldLoadRenewals
       ) {
         return;
       }
       const headers =
-        shouldLoadRequirements || shouldLoadActions
+        shouldLoadRequirements || shouldLoadActions || shouldLoadRenewals
           ? await getAuthHeaders()
           : null;
 
@@ -1057,6 +1086,31 @@ export default function Dashboard() {
         })());
       }
 
+      if (shouldLoadRenewals) {
+        tasks.push((async () => {
+          try {
+            const response = await fetch(
+              `/api/renewals?workspaceId=${encodeURIComponent(wsId)}`,
+              { headers: headers || {} }
+            );
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+              throw new Error(result.error || 'Could not load licences and renewals.');
+            }
+
+            if (!isCurrentRequest()) return;
+            const loadedRenewals = Array.isArray(result.renewals) ? result.renewals : [];
+            setCachedWorkspaceSection(wsId, 'renewals', loadedRenewals);
+            setRenewals(loadedRenewals);
+          } catch (error) {
+            if (!isCurrentRequest()) return;
+            console.error('Renewals loading error:', error);
+            toast.error(error instanceof Error ? error.message : 'Could not load licences and renewals.');
+          }
+        })());
+      }
+
       await Promise.all(tasks);
     } catch (error) {
       if (!isCurrentRequest()) return;
@@ -1066,6 +1120,138 @@ export default function Dashboard() {
       if (isFullLoad && isCurrentRequest()) {
         setLoading(false);
       }
+    }
+  };
+
+  const resetRenewalForm = () => {
+    setRenewalTitle('');
+    setRenewalCategory('Business Licence');
+    setRenewalAuthority('');
+    setRenewalReference('');
+    setRenewalIssueDate('');
+    setRenewalExpiryDate('');
+    setRenewalOwnerId('');
+    setRenewalRequirementId('');
+    setRenewalEvidenceId('');
+    setEditingRenewalId(null);
+  };
+
+  const editRenewal = (renewal: any) => {
+    setEditingRenewalId(renewal.id);
+    setRenewalTitle(renewal.title || '');
+    setRenewalCategory(renewal.category || 'Other');
+    setRenewalAuthority(renewal.issuing_authority || '');
+    setRenewalReference(renewal.reference_number || '');
+    setRenewalIssueDate(renewal.issue_date ? String(renewal.issue_date).slice(0, 10) : '');
+    setRenewalExpiryDate(renewal.expiry_date ? String(renewal.expiry_date).slice(0, 10) : '');
+    setRenewalOwnerId(renewal.owner_id || '');
+    setRenewalRequirementId(renewal.requirement_id || '');
+    setRenewalEvidenceId(renewal.evidence_id || '');
+    setShowRenewalForm(true);
+  };
+
+  const saveRenewal = async () => {
+    if (!workspace?.id || !renewalTitle.trim()) {
+      toast.error('Enter a licence or renewal title.');
+      return;
+    }
+
+    if (!renewalExpiryDate) {
+      toast.error('An expiry date is required.');
+      return;
+    }
+
+    if (renewalIssueDate && renewalIssueDate > renewalExpiryDate) {
+      toast.error('Issue date cannot be later than expiry date.');
+      return;
+    }
+
+    setSavingRenewal(true);
+
+    try {
+      const headers = await getAuthHeaders();
+      const isEditing = Boolean(editingRenewalId);
+      const response = await fetch('/api/renewals', {
+        method: isEditing ? 'PATCH' : 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workspaceId: workspace.id,
+          ...(isEditing ? { renewalId: editingRenewalId } : {}),
+          title: renewalTitle.trim(),
+          category: renewalCategory,
+          issuingAuthority: renewalAuthority.trim() || null,
+          referenceNumber: renewalReference.trim() || null,
+          issueDate: renewalIssueDate || null,
+          expiryDate: renewalExpiryDate,
+          ownerId: renewalOwnerId || null,
+          requirementId: renewalRequirementId || null,
+          evidenceId: renewalEvidenceId || null
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || (isEditing ? 'Could not update renewal.' : 'Could not create renewal.'));
+      }
+
+      invalidateWorkspaceCache(workspace.id, 'renewals');
+      setRenewals((current) => {
+        const next = isEditing
+          ? current.map((item) => item.id === editingRenewalId ? result.renewal : item)
+          : [...current, result.renewal];
+        return next.sort((a, b) => String(a.expiry_date).localeCompare(String(b.expiry_date)));
+      });
+
+      resetRenewalForm();
+      setShowRenewalForm(false);
+      toast.success(isEditing ? 'Renewal updated.' : 'Renewal created.');
+    } catch (error: unknown) {
+      console.error('Renewal save error:', error);
+      toast.error(error instanceof Error ? error.message : 'Could not save renewal.');
+    } finally {
+      setSavingRenewal(false);
+    }
+  };
+
+  const deleteRenewal = async (renewalId: string, title: string, confirmed = false) => {
+    if (!workspace?.id || deletingRenewalId) return;
+
+    if (!confirmed) {
+      setDeleteConfirmation({
+        type: 'renewal',
+        id: renewalId,
+        title,
+        description: 'This removes the renewal record only. Any linked evidence document will remain in your document library.'
+      });
+      return;
+    }
+
+    setDeletingRenewalId(renewalId);
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/renewals', {
+        method: 'DELETE',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceId: workspace.id, renewalId })
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Could not delete renewal.');
+      }
+
+      invalidateWorkspaceCache(workspace.id, 'renewals');
+      setRenewals((current) => current.filter((item) => item.id !== renewalId));
+      if (editingRenewalId === renewalId) {
+        resetRenewalForm();
+        setShowRenewalForm(false);
+      }
+      toast.success('Renewal deleted.');
+    } catch (error: unknown) {
+      console.error('Renewal deletion error:', error);
+      toast.error(error instanceof Error ? error.message : 'Could not delete renewal.');
+    } finally {
+      setDeletingRenewalId(null);
     }
   };
 
@@ -1728,6 +1914,55 @@ export default function Dashboard() {
     return matchesSearch && matchesType && matchesLink;
   });
 
+  const getRenewalDaysRemaining = (expiryDate: string) => {
+    if (!expiryDate) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const expiry = new Date(`${String(expiryDate).slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(expiry.getTime())) return null;
+    return Math.round((expiry.getTime() - today.getTime()) / 86400000);
+  };
+
+  const getRenewalStatus = (renewal: any) => {
+    const days = getRenewalDaysRemaining(renewal.expiry_date);
+    if (days === null) return 'Unknown';
+    if (days < 0) return 'Expired';
+    if (days <= 30) return 'Expiring soon';
+    return 'Active';
+  };
+
+  const renewalCounts = {
+    total: renewals.length,
+    active: renewals.filter((item: any) => getRenewalStatus(item) === 'Active').length,
+    expiring: renewals.filter((item: any) => getRenewalStatus(item) === 'Expiring soon').length,
+    expired: renewals.filter((item: any) => getRenewalStatus(item) === 'Expired').length
+  };
+
+  const filteredRenewals = renewals.filter((item: any) => {
+    const search = renewalSearch.trim().toLowerCase();
+    const owner = teamMembers.find((member: any) => member.userId === item.owner_id);
+    const linkedRequirement = requirements.find((req: any) => req.id === item.requirement_id);
+    const linkedFile = evidence.find((ev: any) => ev.id === item.evidence_id);
+
+    const matchesSearch =
+      !search ||
+      [
+        item.title,
+        item.category,
+        item.issuing_authority,
+        item.reference_number,
+        owner?.name,
+        owner?.email,
+        linkedRequirement?.title,
+        linkedFile?.file_name
+      ].some((value) => String(value || '').toLowerCase().includes(search));
+
+    const status = getRenewalStatus(item);
+    const matchesStatus = renewalStatusFilter === 'all' || status === renewalStatusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
   const linkedEvidenceCount = evidence.filter((ev: any) =>
     Boolean(ev.requirement_id || ev.compliance_evidence_requirements?.length)
   ).length;
@@ -1865,6 +2100,7 @@ export default function Dashboard() {
             { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
             { id: 'register', label: 'Compliance Register', icon: ShieldCheck },
             { id: 'evidence', label: 'Documents & Evidence', icon: FileText },
+            { id: 'renewals', label: 'Licences & Renewals', icon: CalendarDays },
             { id: 'actions', label: 'Actions', icon: Clock },
             { id: 'reports', label: 'Reports', icon: BarChart3 },
             { id: 'activity', label: 'Activity History', icon: Activity },
@@ -1951,6 +2187,7 @@ export default function Dashboard() {
                   { id: 'dashboard', label: 'Dashboard' },
                   { id: 'register', label: 'Compliance Register' },
                   { id: 'evidence', label: 'Documents & Evidence' },
+                  { id: 'renewals', label: 'Licences & Renewals' },
                   { id: 'actions', label: 'Actions' },
                   { id: 'reports', label: 'Reports' },
                   { id: 'activity', label: 'Activity History' },
@@ -2489,6 +2726,44 @@ export default function Dashboard() {
                       </span>
                     </span>
                     <span className="text-xl font-bold tabular-nums text-red-700">{overdueActions.length}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setRenewalStatusFilter('Expiring soon');
+                      setActiveTab('renewals');
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5 text-left transition hover:border-amber-200 hover:bg-amber-50/50"
+                  >
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="rounded-lg bg-amber-50 p-2 text-amber-700">
+                        <Clock className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-800">Expiring licences &amp; renewals</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">Due within the next 30 days</span>
+                      </span>
+                    </span>
+                    <span className="text-xl font-bold tabular-nums text-amber-700">{renewalCounts.expiring}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setRenewalStatusFilter('Expired');
+                      setActiveTab('renewals');
+                    }}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5 text-left transition hover:border-red-200 hover:bg-red-50/50"
+                  >
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="rounded-lg bg-red-50 p-2 text-red-700">
+                        <CircleAlert className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-800">Expired licences &amp; renewals</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">Past their expiry date</span>
+                      </span>
+                    </span>
+                    <span className="text-xl font-bold tabular-nums text-red-700">{renewalCounts.expired}</span>
                   </button>
                 </div>
 
@@ -3352,6 +3627,92 @@ export default function Dashboard() {
           </div>
         )}
 
+
+        {activeTab === 'renewals' && (
+          <div className="space-y-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2 text-sm font-medium text-blue-700"><CalendarDays className="h-4 w-4" /> Validity and renewal management</div>
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Licences &amp; Renewals</h2>
+                <p className="mt-1 text-sm text-slate-500">Track expiry dates, renewal responsibilities and supporting documents for licences, permits, insurance and certifications.</p>
+              </div>
+              <button type="button" onClick={() => { resetRenewalForm(); setShowRenewalForm(true); }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus className="h-4 w-4" /> Register manually</button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                { label: 'Total records', count: renewalCounts.total, note: 'Tracked licences and renewals', icon: FileText, color: 'text-blue-600' },
+                { label: 'Active', count: renewalCounts.active, note: 'More than 30 days remaining', icon: CheckCircle2, color: 'text-emerald-600' },
+                { label: 'Expiring soon', count: renewalCounts.expiring, note: 'Due within 30 days', icon: Clock, color: 'text-amber-600' },
+                { label: 'Expired', count: renewalCounts.expired, note: 'Past their expiry date', icon: CircleAlert, color: 'text-rose-600' }
+              ].map((card) => (
+                <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between"><p className="text-sm font-medium text-slate-500">{card.label}</p><card.icon className={`h-5 w-5 ${card.color}`} /></div>
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-slate-950">{card.count}</p>
+                  <p className="mt-1 text-xs text-slate-500">{card.note}</p>
+                </div>
+              ))}
+            </div>
+
+            {showRenewalForm && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex items-start justify-between">
+                  <div><h3 className="text-lg font-semibold text-slate-900">{editingRenewalId ? 'Edit renewal record' : 'Add a licence or renewal'}</h3><p className="mt-1 text-sm text-slate-500">Enter the document details and its validity period.</p></div>
+                  <button type="button" onClick={() => { setShowRenewalForm(false); resetRenewalForm(); }} aria-label="Close form" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2"><label className="mb-1.5 block text-sm font-medium text-slate-700">Document or licence name *</label><input value={renewalTitle} onChange={(e) => setRenewalTitle(e.target.value)} maxLength={200} placeholder="e.g. Business operating licence" className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Category</label><select value={renewalCategory} onChange={(e) => setRenewalCategory(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"><option>Business Licence</option><option>Insurance</option><option>Operating Permit</option><option>Professional Certification</option><option>Training Certificate</option><option>Other</option></select></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Issuing authority</label><input value={renewalAuthority} onChange={(e) => setRenewalAuthority(e.target.value)} maxLength={200} placeholder="Issuing authority or insurer" className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Reference number</label><input value={renewalReference} onChange={(e) => setRenewalReference(e.target.value)} maxLength={200} placeholder="Licence or policy number" className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Responsible person</label><select value={renewalOwnerId} onChange={(e) => setRenewalOwnerId(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"><option value="">Unassigned</option>{teamMembers.map((member) => <option key={member.userId} value={member.userId}>{member.name || member.email || member.userId}</option>)}</select></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Issue date</label><input type="date" value={renewalIssueDate} max={renewalExpiryDate || undefined} onChange={(e) => setRenewalIssueDate(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Expiry date *</label><input type="date" value={renewalExpiryDate} min={renewalIssueDate || undefined} onChange={(e) => setRenewalExpiryDate(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" /></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Related requirement</label><select value={renewalRequirementId} onChange={(e) => setRenewalRequirementId(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"><option value="">No linked requirement</option>{requirements.map((req: any) => <option key={req.id} value={req.id}>{req.title}</option>)}</select></div>
+                  <div><label className="mb-1.5 block text-sm font-medium text-slate-700">Supporting evidence</label><select value={renewalEvidenceId} onChange={(e) => setRenewalEvidenceId(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"><option value="">No document attached</option>{evidence.map((ev: any) => <option key={ev.id} value={ev.id}>{ev.file_name || 'Untitled document'}</option>)}</select><p className="mt-1 text-xs text-slate-500">Choose an existing evidence file; no duplicate upload is needed.</p></div>
+                </div>
+                <div className="mt-6 flex justify-end gap-3">
+                  <button type="button" onClick={() => { setShowRenewalForm(false); resetRenewalForm(); }} disabled={savingRenewal} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">Cancel</button>
+                  <button type="button" onClick={() => void saveRenewal()} disabled={savingRenewal} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{savingRenewal ? 'Saving...' : editingRenewalId ? 'Save changes' : 'Create record'}</button>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div><h3 className="font-semibold text-slate-900">Tracked documents</h3><p className="mt-1 text-xs text-slate-500">Search records or filter by expiry status.</p></div>
+                <div className="flex flex-col gap-2 sm:flex-row"><input value={renewalSearch} onChange={(e) => setRenewalSearch(e.target.value)} placeholder="Search licences..." className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm sm:w-56" /><select value={renewalStatusFilter} onChange={(e) => setRenewalStatusFilter(e.target.value)} aria-label="Filter renewals by status" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="all">All statuses</option><option value="Active">Active</option><option value="Expiring soon">Expiring soon</option><option value="Expired">Expired</option><option value="Unknown">Unknown</option></select></div>
+              </div>
+              {filteredRenewals.length === 0 ? (
+                <div className="px-6 py-14 text-center"><CalendarDays className="mx-auto h-10 w-10 text-slate-300" /><h4 className="mt-3 text-sm font-semibold text-slate-900">{renewals.length ? 'No matching records' : 'No licences or renewals yet'}</h4><p className="mt-1 text-sm text-slate-500">{renewals.length ? 'Try another search or status filter.' : 'Add a licence, permit, insurance certificate or certification to track its expiry.'}</p>{!renewals.length && <button type="button" onClick={() => { resetRenewalForm(); setShowRenewalForm(true); }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"><Plus className="h-4 w-4" />Add your first record</button>}</div>
+              ) : (
+                <div className="overflow-x-auto"><table className="w-full min-w-[1000px] text-left">
+                  <thead className="bg-slate-50"><tr className="border-b border-slate-200">{['Document','Category','Responsible person','Expiry date','Status','Evidence','Actions'].map((heading) => <th key={heading} className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{heading}</th>)}</tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredRenewals.map((item: any) => {
+                      const owner = teamMembers.find((member: any) => member.userId === item.owner_id);
+                      const linkedFile = evidence.find((ev: any) => ev.id === item.evidence_id);
+                      const status = getRenewalStatus(item);
+                      const days = getRenewalDaysRemaining(item.expiry_date);
+                      const canEdit = ['Owner','Admin'].includes(workspace?.role) || item.created_by === currentUserId;
+                      const canDelete = ['Owner','Admin'].includes(workspace?.role);
+                      const statusClass = status === 'Expired' ? 'bg-rose-50 text-rose-700' : status === 'Expiring soon' ? 'bg-amber-50 text-amber-700' : status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600';
+                      return <tr key={item.id} className="hover:bg-slate-50/80">
+                        <td className="max-w-[240px] px-5 py-4"><p className="truncate text-sm font-semibold text-slate-900">{item.title}</p>{item.issuing_authority && <p className="mt-1 truncate text-xs text-slate-500">{item.issuing_authority}</p>}{item.reference_number && <p className="mt-1 text-xs text-slate-400">Ref: {item.reference_number}</p>}</td>
+                        <td className="px-5 py-4 text-xs text-slate-600">{item.category}</td>
+                        <td className="px-5 py-4 text-sm text-slate-600">{owner?.name || owner?.email || 'Unassigned'}</td>
+                        <td className="whitespace-nowrap px-5 py-4"><p className="text-sm text-slate-700">{item.expiry_date ? new Date(`${String(item.expiry_date).slice(0,10)}T00:00:00`).toLocaleDateString() : '—'}</p><p className="mt-1 text-xs text-slate-500">{days === null ? 'Date unavailable' : days < 0 ? `${Math.abs(days)} days overdue` : days === 0 ? 'Expires today' : `${days} days remaining`}</p></td>
+                        <td className="px-5 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass}`}>{status}</span></td>
+                        <td className="px-5 py-4">{linkedFile ? <button type="button" onClick={() => void openEvidenceFile(linkedFile)} className="inline-flex max-w-[170px] items-center gap-1.5 text-left text-xs font-medium text-blue-700 hover:text-blue-900"><FileText className="h-4 w-4 shrink-0" /><span className="truncate">{linkedFile.file_name || 'Open document'}</span></button> : <span className="text-xs text-slate-400">Not attached</span>}</td>
+                        <td className="px-5 py-4"><div className="flex items-center justify-end gap-2"><button type="button" onClick={() => editRenewal(item)} disabled={!canEdit} title={!canEdit ? 'You can only edit records you created.' : 'Edit renewal'} className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-30"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => void deleteRenewal(item.id,item.title)} disabled={!canDelete || deletingRenewalId === item.id} title={!canDelete ? 'Only workspace Owners and Admins can delete records.' : 'Delete renewal'} className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button></div></td>
+                      </tr>;
+                    })}
+                  </tbody>
+                </table></div>
+              )}
+            </div>
+          </div>
+        )}
         {activeTab === 'actions' && (
           <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -4834,6 +5195,8 @@ export default function Dashboard() {
                     void deleteAction(pending.id, true);
                   } else if (pending.type === 'evidence') {
                     void deleteEvidence(pending.id, pending.title, true);
+                  } else if (pending.type === 'renewal') {
+                    void deleteRenewal(pending.id, pending.title, true);
                   } else {
                     void deleteRequirement(pending.id, pending.title, true);
                   }
@@ -4847,14 +5210,81 @@ export default function Dashboard() {
         </div>
       )}
 
+      {isUploadOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900">Upload a document</h2>
+                <p className="mt-1 text-sm text-slate-500">Choose how you want to add this document to your compliance workspace.</p>
+              </div>
+              <button type="button" onClick={() => setIsUploadOpen(false)} aria-label="Close upload options" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-6 space-y-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUploadOpen(false);
+                  setIsEvidenceUploadOpen(true);
+                }}
+                className="flex w-full items-start gap-4 rounded-xl border border-slate-200 p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/50"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                  <FileText className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold text-slate-900">Upload Compliance Evidence</span>
+                  <span className="mt-1 block text-sm text-slate-500">Upload audit reports, policies or control documents and link them to an existing requirement.</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUploadOpen(false);
+                  setIsRenewalUploadOpen(true);
+                }}
+                className="flex w-full items-start gap-4 rounded-xl border border-slate-200 p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/50"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                  <CalendarDays className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold text-slate-900">Upload Licence / Renewal Document</span>
+                  <span className="mt-1 block text-sm text-slate-500">Extract licence details and expiry dates, then assign a responsible person and save the renewal.</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {workspace && (
         <UploadEvidenceModal
-          isOpen={isUploadOpen}
+          isOpen={isEvidenceUploadOpen}
           workspaceId={workspace.id}
-          onClose={() => setIsUploadOpen(false)}
+          onClose={() => setIsEvidenceUploadOpen(false)}
           onSuccess={() => {
             invalidateWorkspaceCache(workspace.id, 'evidence');
             return loadWorkspaceData(workspace.id, ['evidence']);
+          }}
+        />
+      )}
+
+      {workspace && (
+        <UploadRenewalModal
+          isOpen={isRenewalUploadOpen}
+          workspaceId={workspace.id}
+          requirements={requirements}
+          members={teamMembers}
+          onClose={() => setIsRenewalUploadOpen(false)}
+          onSuccess={() => {
+            invalidateWorkspaceCache(workspace.id, 'evidence');
+            invalidateWorkspaceCache(workspace.id, 'renewals');
+            return loadWorkspaceData(workspace.id, ['evidence', 'renewals']);
           }}
         />
       )}
