@@ -1011,6 +1011,61 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Explore compliance resources */}
+      <section className="border-y border-[#e8eee9] bg-[#f8faf8] px-5 py-16 sm:px-8 sm:py-20">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">
+              EXPLORE YOUR OPTIONS
+            </p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
+              Find the right approach to compliance tracking.
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-500">
+              Explore our guides to dedicated compliance software and spreadsheet-based tracking.
+            </p>
+          </div>
+
+          <div className="mt-9 grid gap-5 md:grid-cols-2">
+            <Link
+              href="/compliance-tracker-software"
+              className="group rounded-2xl border border-[#cfe1d3] bg-white p-6 transition hover:-translate-y-1 hover:border-[#a9c9b3] hover:shadow-md sm:p-8"
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#398263]">
+                DEDICATED SOFTWARE
+              </p>
+              <h3 className="mt-3 text-xl font-bold text-[#263d30]">
+                Compliance Tracker Software
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-500">
+                See how ComplianceTracker brings requirements, evidence, corrective actions and licence renewals together in one workspace.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition group-hover:text-[#174b3b]">
+                Explore the software <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+
+            <Link
+              href="/compliance-tracker-spreadsheet-alternative"
+              className="group rounded-2xl border border-[#e6ede7] bg-white p-6 transition hover:-translate-y-1 hover:border-[#a9c9b3] hover:shadow-md sm:p-8"
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#398263]">
+                SPREADSHEET ALTERNATIVE
+              </p>
+              <h3 className="mt-3 text-xl font-bold text-[#263d30]">
+                Compliance Tracker Spreadsheet Alternative
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-500">
+                Compare spreadsheet-based tracking with a dedicated workspace as requirements, evidence and team responsibilities grow.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition group-hover:text-[#174b3b]">
+                Compare the options <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section id="faqs" className="px-5 py-20 sm:px-8 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
