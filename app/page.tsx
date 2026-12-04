@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Compliance Tracker Software | Manage Requirements & Evidence',
+  title: 'Compliance Tracker | Manage Requirements & Evidence',
   description:
     'Track business compliance requirements, assign actions, organise evidence and monitor review dates in one workspace. Keep your compliance work clear and up to date.',
   alternates: { canonical: '/' },
