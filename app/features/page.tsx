@@ -262,6 +262,11 @@ export default function FeaturesPage() {
         <p className="mt-7 text-sm leading-7 text-slate-600">
           Have questions about the product and its intended use? Visit the <Link href="/faq" className="font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950">compliance tracker FAQs</Link> for more information.
         </p>
+
+        <p className="mt-4 text-sm leading-7 text-slate-600">
+          Still managing compliance in Excel or Google Sheets? Explore our guide to a{" "}
+          <Link href="/compliance-tracker-spreadsheet-alternative" className="font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950">compliance tracker spreadsheet alternative</Link>.
+        </p>
       </section>
     </PublicPageLayout>
   );
