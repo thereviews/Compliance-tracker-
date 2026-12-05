@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import AuthLayout from '@/components/auth/AuthLayout';
+import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 
 export default function SignUpPage() {
   const [name, setName] = useState('');
@@ -14,6 +15,7 @@ export default function SignUpPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
   const submissionInProgress = useRef(false);
 
@@ -80,6 +82,7 @@ export default function SignUpPage() {
       }
 
       toast.success('Account registration submitted. Check your email for confirmation.');
+      setRedirecting(true);
       router.push('/signin');
     } catch (error: unknown) {
       console.error('Sign-up error:', error);
@@ -89,6 +92,25 @@ export default function SignUpPage() {
       setLoading(false);
     }
   };
+
+  if (redirecting) {
+    return (
+      <AuthLayout>
+        <div>
+          <p className="mb-3 text-sm font-semibold text-emerald-700">
+            ComplianceTracker
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Registration submitted
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Your account registration is complete. You are being redirected to sign in. Remember to confirm your email before signing in.
+          </p>
+          <AuthProcessingIndicator message="Taking you to sign in..." />
+        </div>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout>

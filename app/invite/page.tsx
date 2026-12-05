@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase, getAuthHeaders } from '@/lib/supabase-client';
 import { Loader2, Mail, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
 import AuthLayout from '@/components/auth/AuthLayout';
+import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 
 export default function InvitationPage() {
   const router = useRouter();
@@ -273,12 +274,7 @@ export default function InvitationPage() {
       </div>
 
       {status === 'loading' && (
-        <div className="flex flex-col items-center rounded-xl border border-slate-100 bg-slate-50 px-5 py-8 text-center">
-          <Loader2 className="mb-3 h-8 w-8 animate-spin text-emerald-700" />
-          <p className="text-sm font-medium text-slate-700">
-            Verifying invitation...
-          </p>
-        </div>
+        <AuthProcessingIndicator message="Verifying your invitation and checking workspace access..." />
       )}
 
       {status === 'register' && (

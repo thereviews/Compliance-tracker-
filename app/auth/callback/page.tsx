@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase-client';
-import { ShieldCheck } from 'lucide-react';
+import AuthLayout from '@/components/auth/AuthLayout';
+import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 import { toast } from 'sonner';
 
 export default function AuthCallbackPage() {
@@ -100,22 +101,19 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-          <ShieldCheck className="h-7 w-7" />
-        </div>
-
-        <h1 className="mt-5 text-xl font-bold text-slate-900">
+    <AuthLayout>
+      <div>
+        <p className="mb-3 text-sm font-semibold text-emerald-700">
+          Secure account access
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Completing sign-in
         </h1>
-
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm leading-6 text-slate-500">
           Please wait while we securely connect your account.
         </p>
-
-        <div className="mx-auto mt-6 h-7 w-7 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-600" />
+        <AuthProcessingIndicator message="Verifying your account and preparing your workspace..." />
       </div>
-    </main>
+    </AuthLayout>
   );
 }

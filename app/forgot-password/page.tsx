@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import AuthLayout from '@/components/auth/AuthLayout';
+import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -72,12 +73,7 @@ export default function ForgotPasswordPage() {
             Sending reset instructions
           </h1>
 
-          <div className="mt-5 flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-4">
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" />
-            <p className="text-sm leading-6 text-slate-600">
-              Please wait while we send your password reset instructions.
-            </p>
-          </div>
+          <AuthProcessingIndicator message="Please wait while we securely send your password-reset instructions..." />
         </div>
       ) : submitted ? (
         <div>

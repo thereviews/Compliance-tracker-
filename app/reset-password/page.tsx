@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase-client';
 import { Eye, EyeOff, ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import AuthLayout from '@/components/auth/AuthLayout';
+import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
@@ -94,11 +95,17 @@ export default function ResetPasswordPage() {
   return (
     <AuthLayout>
       {checkingSession ? (
-        <div className="py-8 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700" />
-          <p className="mt-4 text-sm text-slate-500">
-            Verifying your recovery link...
+        <div>
+          <p className="mb-3 text-sm font-semibold text-emerald-700">
+            Account recovery
           </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Checking your recovery link
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            We are securely verifying your password-reset request.
+          </p>
+          <AuthProcessingIndicator message="Verifying your recovery session..." />
         </div>
       ) : !hasSession ? (
         <div>
