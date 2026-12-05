@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/corrective-action-tracking`,
+      url: `${baseUrl}/corrective-action-tracker`,
       changeFrequency: 'monthly',
       priority: 0.85,
     },

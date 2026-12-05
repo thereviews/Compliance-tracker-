@@ -3,29 +3,29 @@ import type { Metadata } from 'next';
 import PublicPageLayout from '../components/PublicPageLayout';
 
 const pageTitle =
-  'Corrective Action Tracking Software | ComplianceTracker';
+  'Corrective Action Tracker Software | ComplianceTracker';
 
 const pageDescription =
-  'Track corrective actions, assign owners, set due dates and monitor progress from open to completion. Keep follow-up work connected to your compliance requirements with ComplianceTracker.';
+  'Use a corrective action tracker to assign owners, set due dates and monitor progress. Keep follow-up work connected to your compliance requirements with ComplianceTracker.';
 
 export const metadata: Metadata = {
   title: pageTitle,
   description: pageDescription,
   alternates: {
-    canonical: '/corrective-action-tracking',
+    canonical: '/corrective-action-tracker',
   },
   keywords: [
+    'corrective action tracker',
     'corrective action tracking software',
     'corrective action tracking system',
     'corrective action tracking tool',
-    'corrective action tracker',
     'compliance corrective action tracking',
     'corrective action management',
   ],
   openGraph: {
     title: pageTitle,
     description: pageDescription,
-    url: '/corrective-action-tracking',
+    url: '/corrective-action-tracker',
     type: 'website',
   },
   twitter: {
@@ -126,9 +126,9 @@ const examples = [
 
 const faqs = [
   {
-    question: 'What is corrective action tracking software?',
+    question: 'What is a corrective action tracker?',
     answer:
-      'Corrective action tracking software helps organisations record issues that need follow-up, assign responsibility, set due dates and monitor progress. It gives teams a structured way to see which actions remain open, which are being worked on and which have been completed.',
+      'A corrective action tracker gives organisations a central place to record issues that need follow-up, assign responsibility, set due dates and monitor progress. Corrective action tracking software helps teams see which actions remain open, which are being worked on and which have been completed.',
   },
   {
     question: 'How do compliance teams track corrective actions?',
@@ -170,9 +170,9 @@ const faqs = [
 export default function CorrectiveActionTrackingPage() {
   return (
     <PublicPageLayout
-      eyebrow="Corrective action tracking software"
+      eyebrow="Corrective action tracker"
       title="Track Corrective Actions from Assignment to Completion"
-      description="Record compliance issues, assign responsible people, set due dates and monitor follow-up work in one shared workspace. ComplianceTracker helps your team keep corrective actions organised and connected to the requirements they support."
+      description="Use a corrective action tracker to record compliance issues, assign responsible people, set due dates and monitor follow-up work in one shared workspace. Keep each action connected to the compliance requirement it supports."
     >
       <section className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
         <div>
@@ -188,9 +188,9 @@ export default function CorrectiveActionTrackingPage() {
             complete the follow-up within an agreed timeframe.
           </p>
           <p className="mt-4 text-[15px] leading-7 text-slate-600">
-            ComplianceTracker gives your team a central place to record
-            corrective actions, connect them to relevant requirements and
-            monitor progress through to completion.
+            ComplianceTracker gives your team a corrective action tracker to record
+            actions, connect them to relevant requirements and monitor
+            progress through to completion.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
@@ -283,7 +283,7 @@ export default function CorrectiveActionTrackingPage() {
       >
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">
-            How corrective action tracking works
+            How to use a corrective action tracker
           </p>
           <h2
             id="corrective-action-workflow"
@@ -324,7 +324,7 @@ export default function CorrectiveActionTrackingPage() {
       >
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">
-            Corrective action tracking features
+            Corrective action tracker features
           </p>
           <h2
             id="corrective-action-capabilities"
@@ -333,10 +333,9 @@ export default function CorrectiveActionTrackingPage() {
             The details your team needs to keep actions moving.
           </h2>
           <p className="mt-4 text-[15px] leading-7 text-slate-600">
-            A useful corrective action tracking system should make the
-            responsibility, deadline and current status of each item easy to
-            understand. ComplianceTracker brings these details into one
-            structured register.
+            A useful corrective action tracker should make the responsibility,
+            deadline and current status of each item easy to understand.
+            ComplianceTracker brings these details into one structured register.
           </p>
         </div>
 
@@ -557,7 +556,7 @@ export default function CorrectiveActionTrackingPage() {
             id="corrective-action-faqs"
             className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
           >
-            Corrective action tracking FAQs
+            Corrective action tracker FAQs
           </h2>
         </div>
 
