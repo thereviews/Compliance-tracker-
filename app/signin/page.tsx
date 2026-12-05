@@ -7,7 +7,6 @@ import { supabase } from '@/lib/supabase-client';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import AuthLayout from '@/components/auth/AuthLayout';
-import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 
 const isSafeInternalPath = (path: string): boolean => {
   if (
@@ -29,7 +28,6 @@ const isSafeInternalPath = (path: string): boolean => {
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
   const submissionInProgress = useRef(false);
 
@@ -64,7 +62,6 @@ export default function SignInPage() {
       if (error) throw error;
 
       toast.success('Signed in successfully!');
-      setRedirecting(true);
 
       const nextPath = new URLSearchParams(window.location.search).get('next');
 
@@ -83,25 +80,6 @@ export default function SignInPage() {
       setLoading(false);
     }
   };
-
-  if (redirecting) {
-    return (
-      <AuthLayout>
-        <div>
-          <p className="mb-3 text-sm font-semibold text-emerald-700">
-            ComplianceTracker
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Preparing your workspace
-          </h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            Your account is verified. We are taking you to your compliance workspace.
-          </p>
-          <AuthProcessingIndicator message="Loading your workspace..." />
-        </div>
-      </AuthLayout>
-    );
-  }
 
   return (
     <AuthLayout>
