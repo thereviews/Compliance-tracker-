@@ -15,6 +15,7 @@ export default function InvitationPage() {
 
   const [token, setToken] = useState('');
   const [workspaceId, setWorkspaceId] = useState('');
+  const [workspaceName, setWorkspaceName] = useState('');
   const [message, setMessage] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -37,6 +38,46 @@ export default function InvitationPage() {
       }
 
       if (active) setToken(invitationToken);
+
+      try {
+        const detailsResponse = await fetch(
+          `/api/workspaces/invitations/details?token=${encodeURIComponent(invitationToken)}`,
+          { cache: 'no-store' }
+        );
+
+        const detailsResult: unknown = await detailsResponse.json().catch(() => null);
+        const detailsPayload =
+          detailsResult && typeof detailsResult === 'object' && !Array.isArray(detailsResult)
+            ? detailsResult as Record<string, unknown>
+            : {};
+
+        if (
+          !detailsResponse.ok ||
+          detailsPayload.success !== true ||
+          typeof detailsPayload.workspaceName !== 'string' ||
+          !detailsPayload.workspaceName.trim()
+        ) {
+          throw new Error(
+            typeof detailsPayload.error === 'string'
+              ? detailsPayload.error
+              : 'Could not verify the invited workspace.'
+          );
+        }
+
+        if (active) {
+          setWorkspaceName(detailsPayload.workspaceName);
+        }
+      } catch (error: unknown) {
+        if (active) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : 'Could not verify this invitation.'
+          );
+          setStatus('error');
+        }
+        return;
+      }
 
       const {
         data: { session },
@@ -274,6 +315,27 @@ export default function InvitationPage() {
                 placeholder="Enter your name"
                 className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="invite-workspace-name"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Workspace name
+              </label>
+              <input
+                id="invite-workspace-name"
+                type="text"
+                autoComplete="organization"
+                value={workspaceName}
+                readOnly
+                aria-readonly="true"
+                className="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-700 outline-none"
+              />
+              <p className="mt-1.5 text-xs text-slate-400">
+                This is the workspace you were invited to join.
+              </p>
             </div>
 
             <div>

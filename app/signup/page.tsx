@@ -9,6 +9,7 @@ import AuthLayout from '@/components/auth/AuthLayout';
 
 export default function SignUpPage() {
   const [name, setName] = useState('');
+  const [workspaceName, setWorkspaceName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -22,6 +23,7 @@ export default function SignUpPage() {
     if (submissionInProgress.current) return;
 
     const trimmedName = name.trim();
+    const trimmedWorkspaceName = workspaceName.trim();
     const trimmedEmail = email.trim();
 
     if (!trimmedName) {
@@ -31,6 +33,16 @@ export default function SignUpPage() {
 
     if (trimmedName.length > 100) {
       toast.error('Your name must be 100 characters or fewer.');
+      return;
+    }
+
+    if (!trimmedWorkspaceName) {
+      toast.error('Please enter a workspace name.');
+      return;
+    }
+
+    if (trimmedWorkspaceName.length > 100) {
+      toast.error('Workspace name must be 100 characters or fewer.');
       return;
     }
 
@@ -55,6 +67,7 @@ export default function SignUpPage() {
         },
         body: JSON.stringify({
           name: trimmedName,
+          workspaceName: trimmedWorkspaceName,
           email: trimmedEmail,
           password,
         }),
@@ -105,6 +118,23 @@ export default function SignUpPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter your name"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="workspaceName" className="mb-2 block text-sm font-medium text-slate-700">
+            Workspace name
+          </label>
+          <input
+            id="workspaceName"
+            type="text"
+            maxLength={100}
+            required
+            autoComplete="organization"
+            value={workspaceName}
+            onChange={(e) => setWorkspaceName(e.target.value)}
+            placeholder="e.g. Acme Ltd"
             className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
           />
         </div>

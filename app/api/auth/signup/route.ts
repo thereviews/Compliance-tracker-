@@ -40,12 +40,21 @@ export async function POST(req: Request) {
       typeof data.invitationToken === 'string'
         ? data.invitationToken.trim()
         : '';
+    const workspaceName =
+      typeof data.workspaceName === 'string' ? data.workspaceName.trim() : '';
     const password =
       typeof data.password === 'string' ? data.password : '';
 
     if (!name || name.length > 100) {
       return NextResponse.json(
         { error: 'Please enter a valid name.' },
+        { status: 400 }
+      );
+    }
+
+    if (!invitationToken && (!workspaceName || workspaceName.length > 100)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid workspace name.' },
         { status: 400 }
       );
     }
@@ -130,7 +139,10 @@ export async function POST(req: Request) {
         email,
         password,
         options: {
-          data: { full_name: name },
+          data: {
+            full_name: name,
+            ...(invitationToken ? {} : { workspace_name: workspaceName }),
+          },
           redirectTo: callbackUrl.toString(),
         },
       });

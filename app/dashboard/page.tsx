@@ -2104,7 +2104,7 @@ export default function Dashboard() {
             { id: 'actions', label: 'Actions', icon: Clock },
             { id: 'reports', label: 'Reports', icon: BarChart3 },
             { id: 'activity', label: 'Activity History', icon: Activity },
-            { id: 'settings', label: 'Workspace & Team', icon: Users },
+            { id: 'settings', label: 'Team', icon: Users },
           ].map((tab) => {
             const Icon = tab.icon;
             const selected = activeTab === tab.id;
@@ -2191,8 +2191,8 @@ export default function Dashboard() {
                   { id: 'actions', label: 'Actions' },
                   { id: 'reports', label: 'Reports' },
                   { id: 'activity', label: 'Activity History' },
-                  { id: 'settings', label: 'Workspace & Team' },
-                  { id: 'account', label: 'Account settings' },
+                  { id: 'settings', label: 'Team' },
+                  { id: 'account', label: 'Settings' },
                 ].find((tab) => tab.id === activeTab)?.label}
               </h2>
               <p className="hidden truncate text-xs text-slate-500 sm:block">
@@ -4735,14 +4735,79 @@ export default function Dashboard() {
           <div className="mx-auto max-w-5xl space-y-6">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-                Account settings
+                Settings
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Manage your personal details and account security.
+                Manage your account, security and workspace settings.
               </p>
             </div>
 
             <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-100 px-6 py-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900">Workspace profile</h3>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Your organisation's shared compliance workspace.
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    {workspace?.role || 'Unknown'} access
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Workspace name
+                  </label>
+                  <input
+                    type="text"
+                    value={workspaceName}
+                    onChange={(e) => setWorkspaceName(e.target.value)}
+                    disabled={!['Owner', 'Admin'].includes(workspace?.role)}
+                    maxLength={100}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
+                  />
+                  {['Owner', 'Admin'].includes(workspace?.role) && (
+                    <button
+                      onClick={saveWorkspaceName}
+                      disabled={savingWorkspace || !workspaceName.trim() || workspaceName.trim() === workspace?.name}
+                      className="mt-3 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {savingWorkspace ? 'Saving...' : 'Save workspace name'}
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Workspace ID
+                    </p>
+                    <p className="break-all rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-xs text-slate-600">
+                      {workspace?.id || 'Not available'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Your access level
+                    </p>
+                    <p className="text-sm font-medium text-slate-800">
+                      {workspace?.role || 'Unknown'}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Your role determines which workspace and team settings you can manage.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            
+
+              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
                 <h3 className="text-base font-semibold text-slate-900">
                   Account information
@@ -4870,75 +4935,12 @@ export default function Dashboard() {
           <div className="mx-auto max-w-5xl space-y-6">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-                Workspace & Team
+                Team
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Manage your workspace, invite colleagues and control team access.
+                Manage team members, invitations and access.
               </p>
             </div>
-
-            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-100 px-6 py-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-semibold text-slate-900">Workspace profile</h3>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Your organisation's shared compliance workspace.
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                    {workspace?.role || 'Unknown'} access
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Workspace name
-                  </label>
-                  <input
-                    type="text"
-                    value={workspaceName}
-                    onChange={(e) => setWorkspaceName(e.target.value)}
-                    disabled={!['Owner', 'Admin'].includes(workspace?.role)}
-                    maxLength={100}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60"
-                  />
-                  {['Owner', 'Admin'].includes(workspace?.role) && (
-                    <button
-                      onClick={saveWorkspaceName}
-                      disabled={savingWorkspace || !workspaceName.trim() || workspaceName.trim() === workspace?.name}
-                      className="mt-3 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {savingWorkspace ? 'Saving...' : 'Save workspace name'}
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Workspace ID
-                    </p>
-                    <p className="break-all rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-xs text-slate-600">
-                      {workspace?.id || 'Not available'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Your access level
-                    </p>
-                    <p className="text-sm font-medium text-slate-800">
-                      {workspace?.role || 'Unknown'}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Your role determines which workspace and team settings you can manage.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
 
             {['Owner', 'Admin'].includes(workspace?.role) && (
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
