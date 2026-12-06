@@ -146,190 +146,273 @@ function Brand() {
 
 function DashboardPreview() {
   const metrics = [
-    { label: 'Requirements', value: '24', icon: ClipboardList, color: 'text-[#284b3b]' },
-    { label: 'Compliant', value: '12', icon: ShieldCheck, color: 'text-emerald-600' },
-    { label: 'Open actions', value: '5', icon: ListChecks, color: 'text-amber-600' },
-    { label: 'Evidence files', value: '18', icon: FileCheck2, color: 'text-[#398263]' },
+    { label: 'Total obligations', value: '30', note: 'Tracked in your register', icon: ClipboardList, tone: 'slate' },
+    { label: 'Compliance rate', value: '23%', note: '7 of 30 obligations compliant', icon: ShieldCheck, tone: 'blue' },
+    { label: 'Open actions', value: '10', note: '9 overdue', icon: ListChecks, tone: 'amber' },
+    { label: 'Evidence coverage', value: '83%', note: '25 obligations with linked evidence', icon: FileCheck2, tone: 'green' },
+  ];
+
+  const statuses = [
+    { label: 'Compliant', value: 7, color: '#15966b' },
+    { label: 'In progress', value: 10, color: '#3478e5' },
+    { label: 'Under review', value: 5, color: '#d97706' },
+    { label: 'Non-compliant', value: 8, color: '#dc4545' },
+  ];
+
+  const attention = [
+    { label: 'Overdue requirements', detail: 'Past deadline and not compliant', value: '20', tone: 'red', icon: CalendarDays },
+    { label: 'Missing evidence', detail: 'Requirements without linked documents', value: '5', tone: 'amber', icon: FileText },
+    { label: 'Overdue actions', detail: 'Open actions past their due date', value: '9', tone: 'red', icon: ListChecks },
+    { label: 'Expiring licences & renewals', detail: 'Due within the next 30 days', value: '0', tone: 'amber', icon: Clock3 },
+    { label: 'Expired licences & renewals', detail: 'Past their expiry date', value: '4', tone: 'red', icon: CircleAlert },
+  ];
+
+  const navigation = [
+    { label: 'Dashboard', icon: ChartNoAxesCombined, active: true },
+    { label: 'Compliance Register', icon: ClipboardList },
+    { label: 'Documents & Evidence', icon: FileCheck2 },
+    { label: 'Licences & Renewals', icon: CalendarDays },
+    { label: 'Actions', icon: ListChecks },
+    { label: 'Reports', icon: FileText },
+    { label: 'Activity History', icon: Clock3 },
+    { label: 'Team', icon: Users },
   ];
 
   return (
-    <div className="relative mx-auto w-full max-w-[690px]">
-      <div className="absolute -inset-8 rounded-[40px] bg-[#b9dfce]/50 blur-3xl" />
-      <div className="relative rounded-2xl border border-[#dce8e1] bg-white p-2 shadow-[0_30px_90px_-35px_rgba(23,59,45,0.3)] sm:rounded-3xl sm:p-3">
-        <div className="overflow-hidden rounded-xl border border-[#edf1ed] bg-white sm:rounded-2xl">
-          <div className="flex h-14 items-center justify-between border-b border-[#edf1ed] px-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#123c32] text-white">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-[#20352d]">ComplianceTracker</p>
-                <p className="text-[10px] text-slate-400">Business workspace</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="hidden rounded-full bg-[#edf7f1] px-3 py-1 text-[10px] font-semibold text-[#267653] sm:inline-flex">
-                Workspace overview
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#edf2ee] text-[10px] font-bold text-[#456457]">
-                AC
-              </span>
+    <div className="home-dashboard-preview relative mx-auto w-full max-w-[760px]">
+      <div className="home-dashboard-glow pointer-events-none absolute -inset-8 rounded-[36px]" />
+
+      <div className="home-dashboard-shell relative overflow-hidden rounded-[22px] border border-[#dfe8e2] bg-white">
+        <div className="flex h-12 items-center justify-between border-b border-[#edf1ee] bg-white px-3.5 sm:h-[54px] sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#123c32] text-white shadow-sm">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[10px] font-bold tracking-tight text-[#20352d] sm:text-xs">ComplianceTracker</p>
+              <p className="text-[8px] text-slate-400 sm:text-[9px]">Compliance workspace</p>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full border border-[#e3eee6] bg-[#f3f8f4] px-2.5 py-1 text-[9px] font-semibold text-[#397653] sm:inline-flex">
+              Workspace overview
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#edf2ee] text-[9px] font-bold text-[#456457]">GO</span>
+          </div>
+        </div>
 
-          <div className="grid grid-cols-[100px_minmax(0,1fr)] sm:grid-cols-[150px_minmax(0,1fr)]">
-            <aside className="border-r border-[#edf1ed] bg-[#f8faf8] p-2 sm:p-4">
-              <p className="mb-3 px-2 text-[9px] font-bold uppercase tracking-widest text-slate-400">
-                Workspace
-              </p>
-              {[
-                { label: 'Overview', icon: ChartNoAxesCombined, active: true },
-                { label: 'Register', icon: ClipboardList },
-                { label: 'Evidence', icon: FileCheck2 },
-                { label: 'Actions', icon: ListChecks },
-                { label: 'Reports', icon: FileText },
-                { label: 'Renewals', icon: CalendarDays },
-                { label: 'Audit Logs', icon: Clock3 },
-              ].map((item) => {
+        <div className="grid grid-cols-[92px_minmax(0,1fr)] sm:grid-cols-[154px_minmax(0,1fr)]">
+          <aside className="home-dashboard-sidebar border-r border-[#edf1ee] bg-[#fafcfb] px-1 py-2 sm:px-3 sm:py-4">
+            <p className="mb-2 px-2 text-[7px] font-bold uppercase tracking-[.14em] text-slate-400 sm:text-[8px]">Current workspace</p>
+            <div className="mb-5 rounded-lg border border-[#e8eeea] bg-white px-2 py-2">
+              <p className="text-[9px] font-semibold text-[#34483d] sm:text-[10px]">My Workspace</p>
+              <p className="mt-1 text-[8px] text-slate-400">Workspace owner</p>
+            </div>
+            <p className="mb-2 px-2 text-[7px] font-bold uppercase tracking-[.14em] text-slate-400 sm:text-[8px]">Workspace</p>
+            <nav aria-label="Illustrative dashboard navigation" className="space-y-1">
+              {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.label}
-                    className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-2.5 text-[9px] font-medium sm:text-[11px] ${
-                      item.active ? 'bg-[#e9f4ed] text-[#216b4c]' : 'text-slate-500'
+                    className={`flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1.5 text-[7px] font-medium sm:gap-2 sm:px-2 sm:py-2.5 sm:text-[9px] ${
+                      item.active
+                        ? 'border border-[#e1ebf8] bg-[#edf4fc] text-[#285a9d]'
+                        : 'text-slate-500'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
-                    <span>{item.label}</span>
+                    <Icon className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
+                    <span className="truncate">{item.label}</span>
                   </div>
                 );
               })}
-              <div className="mt-5 border-t border-[#e8eee9] pt-3">
-                <p className="px-2 text-[9px] text-slate-400">MANAGEMENT</p>
-                <div className="mt-2 flex items-center gap-2 px-2 py-2 text-[9px] text-slate-500 sm:text-[11px]">
-                  <Users className="h-3.5 w-3.5" /> Team
-                </div>
-              </div>
-            </aside>
+            </nav>
+            <div className="mt-5 border-t border-[#e9efeb] pt-3">
+              <p className="flex items-center gap-2 px-2 text-[8px] text-slate-400">
+                <LockKeyhole className="h-3 w-3" /> Account settings
+              </p>
+            </div>
+          </aside>
 
-            <div className="min-w-0 p-3 sm:p-5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-[10px] font-semibold text-[#398263] sm:text-xs">WORKSPACE OVERVIEW</p>
-                  <h2 className="mt-1 text-base font-bold tracking-tight text-[#20352d] sm:text-xl">
-                    Good morning
-                  </h2>
-                  <p className="mt-1 text-[9px] text-slate-500 sm:text-[11px]">
-                    Here is your compliance position.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-[#174b3b] px-2.5 py-2 text-[9px] font-semibold text-white sm:px-3 sm:text-[10px]">
-                  + Add requirement
-                </span>
+          <div className="home-dashboard-content min-w-0 bg-[#f8fafc] p-1.5 sm:p-4">
+            <div className="mb-3 flex items-end justify-between gap-2 sm:mb-4">
+              <div className="min-w-0">
+                <p className="text-[8px] font-semibold text-[#397653] sm:text-[9px]">WORKSPACE OVERVIEW</p>
+                <h2 className="mt-1 text-[14px] font-bold tracking-tight text-[#172b25] sm:text-lg">Compliance dashboard</h2>
+                <p className="mt-0.5 text-[8px] text-slate-500 sm:text-[9px]">Monitor obligations, evidence and outstanding work.</p>
               </div>
+              <span className="hidden shrink-0 rounded-lg bg-[#174b3b] px-2.5 py-2 text-[8px] font-semibold text-white sm:inline-flex sm:text-[9px]">
+                + Upload
+              </span>
+            </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-4">
-                {metrics.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.label} className="rounded-xl border border-[#e8eee9] bg-white p-2.5 sm:p-3">
-                      <Icon className={`h-4 w-4 ${item.color}`} />
-                      <p className={`mt-2 text-xl font-bold ${item.color} sm:text-2xl`}>{item.value}</p>
-                      <p className="mt-0.5 text-[9px] text-slate-500 sm:text-[10px]">{item.label}</p>
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+              {metrics.map((item) => {
+                const Icon = item.icon;
+                const tone = {
+                  slate: 'text-[#253c32] bg-[#eff3f0]',
+                  blue: 'text-[#2865c7] bg-[#edf3ff]',
+                  amber: 'text-[#b7791f] bg-[#fff7e8]',
+                  green: 'text-[#16815e] bg-[#eaf7f0]',
+                }[item.tone];
+                return (
+                  <div key={item.label} className="home-dashboard-kpi min-w-0 rounded-lg border border-[#e7edf0] bg-white p-1.5 sm:rounded-xl sm:p-3">
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="break-words text-[7px] font-medium leading-tight text-slate-500 sm:text-[9px]">{item.label}</p>
+                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md sm:h-6 sm:w-6 sm:rounded-lg ${tone}`}>
+                        <Icon className="h-3 w-3" />
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#e8eee9] p-3 sm:p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-bold text-[#34483d] sm:text-xs">Compliance progress</p>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
-                  </div>
-                  <div className="mt-4 flex items-center gap-3">
-                    <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full" style={{ background: 'conic-gradient(#26845f 0% 50%, #dcece2 50% 100%)' }}>
-                      <div className="flex h-[57px] w-[57px] items-center justify-center rounded-full bg-white">
-                        <span className="text-sm font-bold text-[#284b3b]">50%</span>
+                    <p className="mt-1 text-[16px] font-bold leading-none tracking-tight text-[#172b25] sm:mt-2 sm:text-[23px]">{item.value}</p>
+                    <p className="mt-1 break-words text-[6px] leading-tight text-slate-400 sm:mt-1.5 sm:text-[8px]">{item.note}</p>
+                    {item.label === 'Compliance rate' && (
+                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full w-[23%] rounded-full bg-[#3478e5]" />
                       </div>
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-2">
-                      {[
-                        ['Compliant', 'bg-emerald-600', '12'],
-                        ['In progress', 'bg-[#8bbba0]', '7'],
-                        ['Needs review', 'bg-amber-500', '3'],
-                        ['Non-compliant', 'bg-rose-500', '2'],
-                      ].map(([label, color, value]) => (
-                        <div key={label} className="flex items-center justify-between gap-1 text-[8px] sm:text-[9px]">
-                          <span className="flex items-center gap-1.5 text-slate-500">
-                            <span className={`h-1.5 w-1.5 rounded-full ${color}`} />
-                            {label}
-                          </span>
-                          <span className="font-semibold text-slate-700">{value}</span>
-                        </div>
-                      ))}
-                    </div>
+                    )}
+                    {item.label === 'Evidence coverage' && (
+                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full w-[83%] rounded-full bg-[#15966b]" />
+                      </div>
+                    )}
                   </div>
-                </div>
+                );
+              })}
+            </div>
 
-                <div className="rounded-xl border border-[#e8eee9] p-3 sm:p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-bold text-[#34483d] sm:text-xs">Needs attention</p>
-                    <CircleAlert className="h-3.5 w-3.5 text-amber-600" />
+            <div className="mt-2.5 grid gap-2.5 sm:mt-3 sm:grid-cols-2">
+              <section className="home-dashboard-panel min-w-0 rounded-lg border border-[#e7edf0] bg-white p-1.5 sm:rounded-xl sm:p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-[9px] font-bold text-[#263b30] sm:text-[10px]">Compliance status</h3>
+                    <p className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">Current distribution of obligations</p>
                   </div>
-                  <div className="mt-3 space-y-2.5">
-                    {[
-                      ['Overdue requirements', '2', 'text-rose-600', 'bg-rose-50'],
-                      ['Missing evidence', '3', 'text-amber-600', 'bg-amber-50'],
-                      ['Open actions', '5', 'text-[#398263]', 'bg-[#edf7f1]'],
-                    ].map(([label, value, color, bg]) => (
-                      <div key={label} className="flex items-center justify-between rounded-lg bg-[#f8faf8] px-2.5 py-2">
-                        <span className="text-[9px] text-slate-600">{label}</span>
-                        <span className={`rounded-md ${bg} px-2 py-1 text-[9px] font-bold ${color}`}>{value}</span>
+                  <span className="text-[8px] font-semibold text-[#3266ad]">Full register ↗</span>
+                </div>
+                <div className="mt-3 flex items-center gap-3 sm:mt-4 sm:gap-4">
+                  <div
+                    className="home-dashboard-donut flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full sm:h-[92px] sm:w-[92px]"
+                    style={{ background: 'conic-gradient(#15966b 0% 23.33%, #3478e5 23.33% 56.66%, #d97706 56.66% 73.33%, #dc4545 73.33% 100%)' }}
+                    role="img"
+                    aria-label="Compliance status: 7 compliant, 10 in progress, 5 under review, 8 non-compliant"
+                  >
+                    <div className="flex h-[42px] w-[42px] flex-col items-center justify-center rounded-full bg-white sm:h-[70px] sm:w-[70px]">
+                      <span className="text-[12px] font-bold leading-none text-[#172b25] sm:text-lg">23%</span>
+                      <span className="mt-0.5 text-[6px] leading-tight text-slate-400 sm:mt-1 sm:text-[7px]">Compliant</span>
+                    </div>
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+                    {statuses.map((status) => (
+                      <div key={status.label} className="min-w-0">
+                        <div className="flex items-center justify-between gap-1 text-[6px] leading-tight sm:text-[8px]">
+                          <span className="flex min-w-0 items-center gap-1 text-slate-500 sm:gap-1.5">
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: status.color }} />
+                            <span className="truncate">{status.label}</span>
+                          </span>
+                          <strong className="text-slate-700">{status.value}</strong>
+                        </div>
+                        <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-full rounded-full" style={{ width: `${(status.value / 30) * 100}%`, backgroundColor: status.color }} />
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-              </div>
-
-              <div className="mt-3 rounded-xl border border-[#e8eee9] p-3 sm:mt-4 sm:p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[10px] font-bold text-[#34483d] sm:text-xs">Recent requirements</p>
-                  <span className="text-[9px] font-semibold text-[#398263]">View register →</span>
-                </div>
-                {[
-                  ['Review access permissions', 'In progress', 'bg-blue-50 text-blue-700'],
-                  ['Maintain security policy', 'Needs review', 'bg-amber-50 text-amber-700'],
-                  ['Document staff training', 'Compliant', 'bg-emerald-50 text-emerald-700'],
-                ].map(([name, status, style]) => (
-                  <div key={name} className="flex items-center justify-between gap-2 border-t border-[#edf1ed] py-2.5">
-                    <span className="flex min-w-0 items-center gap-2 text-[9px] font-medium text-slate-700 sm:text-[10px]">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#6c9d80]" />
-                      <span className="truncate">{name}</span>
-                    </span>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-[8px] font-semibold ${style}`}>{status}</span>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#edf1f3] pt-2.5">
+                  <div className="rounded-lg bg-[#f7f9fb] p-2">
+                    <p className="text-[7px] text-slate-400">Requirements with evidence</p>
+                    <p className="mt-0.5 text-[12px] font-bold text-[#263b30]">25</p>
                   </div>
-                ))}
-              </div>
-              <p className="mt-2 text-center text-[8px] text-slate-400">Illustrative product preview</p>
+                  <div className="rounded-lg bg-[#f7f9fb] p-2">
+                    <p className="text-[7px] text-slate-400">Missing evidence</p>
+                    <p className="mt-0.5 text-[12px] font-bold text-[#263b30]">5</p>
+                  </div>
+                </div>
+              </section>
+
+              <section className="home-dashboard-panel min-w-0 rounded-lg border border-[#e7edf0] bg-white p-1.5 sm:rounded-xl sm:p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-[9px] font-bold text-[#263b30] sm:text-[10px]">Attention required</h3>
+                    <p className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">Items that may need your attention</p>
+                  </div>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#fff7e8] text-[#b7791f]">
+                    <CircleAlert className="h-3 w-3" />
+                  </span>
+                </div>
+                <div className="mt-2.5 space-y-1.5">
+                  {attention.map((item) => {
+                    const Icon = item.icon;
+                    const isRed = item.tone === 'red';
+                    return (
+                      <div key={item.label} className="flex min-w-0 items-center gap-1 rounded-md border border-[#f0f2f3] px-1 py-1 sm:gap-2 sm:rounded-lg sm:px-2 sm:py-1.5">
+                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md sm:h-6 sm:w-6 ${isRed ? 'bg-[#fff0f0] text-[#c34b4b]' : 'bg-[#fff7e8] text-[#b7791f]'}`}>
+                          <Icon className="h-3 w-3" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-[6px] font-semibold leading-tight text-[#34483d] sm:text-[8px]">{item.label}</p>
+                          <p className="break-words text-[5px] leading-tight text-slate-400 sm:text-[7px]">{item.detail}</p>
+                        </div>
+                        <strong className={`shrink-0 text-[10px] ${isRed ? 'text-[#b83e45]' : 'text-[#a66b1d]'}`}>{item.value}</strong>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-2 rounded-lg bg-[#f6f8fa] p-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[7px] font-semibold text-slate-600">Open actions</span>
+                    <strong className="text-[8px] text-[#263b30]">10</strong>
+                  </div>
+                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-full w-[91%] rounded-full bg-[#3478e5]" />
+                  </div>
+                  <p className="mt-1 text-[6px] text-slate-400">1 completed out of 11 total actions</p>
+                </div>
+              </section>
             </div>
+
+            <section className="home-dashboard-panel mt-2.5 overflow-hidden rounded-xl border border-[#e7edf0] bg-white sm:mt-3">
+              <div className="flex items-center justify-between gap-2 px-2.5 py-2.5 sm:px-3 sm:py-3">
+                <div>
+                  <h3 className="text-[9px] font-bold text-[#263b30] sm:text-[10px]">Deadline overview</h3>
+                  <p className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">Overdue and upcoming requirements and actions</p>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <span className="rounded-md bg-[#fff0f0] px-1.5 py-1 text-[7px] font-semibold text-[#b83e45]">29 overdue</span>
+                  <span className="rounded-md bg-[#edf4ff] px-1.5 py-1 text-[7px] font-semibold text-[#3266ad]">0 upcoming</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1.3fr)_0.5fr_0.8fr] gap-2 border-y border-[#edf1f3] bg-[#f8fafb] px-2.5 py-1.5 text-[6px] font-bold uppercase tracking-wide text-slate-400 sm:px-3 sm:text-[7px]">
+                <span>Item</span><span>Type</span><span>Due date</span>
+              </div>
+              {[
+                ['Update compliance records', 'Action', 'Nov 9, 2026'],
+                ['Obtain written pre-approval', 'Requirement', 'Nov 10, 2026'],
+              ].map((row) => (
+                <div key={row[0]} className="grid grid-cols-[minmax(0,1.3fr)_0.5fr_0.8fr] gap-2 border-b border-[#f0f2f3] px-2.5 py-2 text-[7px] sm:px-3 sm:text-[8px]">
+                  <span className="truncate font-semibold text-[#34483d]">{row[0]}</span>
+                  <span className="truncate text-slate-500">{row[1]}</span>
+                  <span className="truncate font-semibold text-[#b34a4a]">{row[2]} · Overdue</span>
+                </div>
+              ))}
+            </section>
+            <p className="mt-2 text-center text-[7px] text-slate-400">Illustrative dashboard preview</p>
           </div>
         </div>
       </div>
 
-      <div className="absolute -bottom-5 -left-3 hidden items-center gap-3 rounded-xl border border-[#e4ece5] bg-white p-3 shadow-xl sm:flex lg:-left-8">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#edf7f1] text-[#398263]">
-          <CheckCircle2 className="h-5 w-5" />
+      <div className="home-dashboard-float absolute -bottom-4 -left-3 hidden items-center gap-2.5 rounded-xl border border-[#e3ebe5] bg-white p-3 sm:flex lg:-left-6">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#23845e]">
+          <CheckCircle2 className="h-4 w-4" />
         </span>
         <div>
-          <p className="text-[11px] font-bold text-[#263b30]">Everything in view</p>
-          <p className="text-[10px] text-slate-500">One organised workspace</p>
+          <p className="text-[10px] font-bold text-[#263b30]">Your compliance, in view</p>
+          <p className="text-[8px] text-slate-500">One organised workspace</p>
         </div>
       </div>
     </div>
   );
 }
-
 function RegisterPreview() {
   const rows = [
     ['Review access permissions', 'IT security', 'Alex Morgan', '15 Dec 2026', '2 files', 'In progress', 'bg-blue-50 text-blue-700'],
@@ -577,6 +660,7 @@ function ProductShowcase({
   points,
   children,
   reverse = false,
+  defaultOpen = false,
 }: {
   eyebrow: string;
   title: string;
@@ -584,27 +668,50 @@ function ProductShowcase({
   points: string[];
   children: React.ReactNode;
   reverse?: boolean;
+  defaultOpen?: boolean;
 }) {
   return (
-    <div className={`grid items-center gap-10 lg:grid-cols-2 lg:gap-16 ${reverse ? 'lg:[&>*:first-child]:order-2' : ''}`}>
-      <div className="min-w-0">{children}</div>
-      <div className="max-w-xl">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">{eyebrow}</p>
-        <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#19372b] sm:text-3xl">{title}</h3>
-        <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">{description}</p>
-        <ul className="mt-6 space-y-3">
-          {points.map((point) => (
-            <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-slate-600">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#398263]" />
-              {point}
-            </li>
-          ))}
-        </ul>
+    <details
+      open={defaultOpen}
+      className="group overflow-hidden rounded-3xl border border-[#e4ece6] bg-white shadow-[0_8px_30px_rgba(25,55,43,0.045)] transition-shadow duration-300 open:shadow-[0_16px_45px_rgba(25,55,43,0.075)]"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-5 p-6 marker:hidden sm:p-8 [&::-webkit-details-marker]:hidden">
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">
+            {eyebrow}
+          </p>
+          <h3 className="mt-3 text-xl font-bold tracking-tight text-[#19372b] sm:text-2xl">
+            {title}
+          </h3>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
+            {description}
+          </p>
+        </div>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#dce8df] bg-[#f4f8f5] text-xl font-medium text-[#286b50] transition duration-300 group-open:rotate-180">
+          <span className="group-open:hidden">+</span>
+          <span className="hidden group-open:inline">−</span>
+        </span>
+      </summary>
+
+      <div className={`grid items-center gap-8 border-t border-[#edf1ed] bg-[#fbfdfb] p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 ${reverse ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+        <div className="min-w-0">{children}</div>
+        <div className="max-w-xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#398263]">
+            What you can do
+          </p>
+          <ul className="mt-5 space-y-3">
+            {points.map((point) => (
+              <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-slate-600">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#398263]" />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </div>
+    </details>
   );
 }
-
 export default function HomePage() {
   const softwareSchema = {
     '@context': 'https://schema.org',
@@ -654,30 +761,51 @@ export default function HomePage() {
       />
 
       <header className="sticky top-0 z-50 border-b border-[#edf1ed] bg-white/90 shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
           <Brand />
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-            <Link href="/features" className="text-sm font-medium text-slate-600 transition hover:text-[#258568]">Features</Link>
-            <Link href="/how-it-works" className="text-sm font-medium text-slate-600 transition hover:text-[#258568]">How it works</Link>
-            <a href="#why-use-a-tracker" className="text-sm font-medium text-slate-600 transition hover:text-[#258568]">Why use a tracker?</a>
-            <a href="#faqs" className="text-sm font-medium text-slate-600 transition hover:text-[#258568]">FAQs</a>
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+            <Link href="/features" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">Features</Link>
+            <Link href="/how-it-works" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">How it works</Link>
+            <details className="group relative">
+              <summary className="cursor-pointer list-none text-sm font-semibold text-slate-600 transition hover:text-[#258568]">
+                Solutions
+              </summary>
+              <div className="absolute left-0 top-full z-50 mt-3 hidden w-64 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2.5 shadow-xl shadow-[#183628]/10 group-open:flex">
+                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Compliance tracker software</Link>
+                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Track compliance requirements</Link>
+                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Licences &amp; renewals</Link>
+                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Corrective action tracker</Link>
+                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Spreadsheet alternative</Link>
+              </div>
+            </details>
+            <a href="#why-use-a-tracker" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">Why use a tracker?</a>
+            <a href="#faqs" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">FAQs</a>
           </nav>
-          <div className="flex items-center gap-3">
-            <Link href="/signin" className="hidden px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#258568] sm:inline-flex">Sign in</Link>
-            <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-[#174b3b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#103b2e]">
+          <div className="flex shrink-0 items-center gap-3">
+            <Link href="/signin" className="hidden rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-[#f3f8f4] hover:text-[#174b3b] sm:inline-flex">Sign in</Link>
+            <Link href="/signup" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#174b3b] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#103b2e]">
               Get started for free <ArrowRight className="h-4 w-4" />
             </Link>
-            <details className="relative md:hidden">
-              <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700">
+            <details className="relative lg:hidden">
+              <summary aria-label="Open navigation menu" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-[#e1e9e4] bg-white text-slate-700 transition hover:border-[#b9d1c1] hover:bg-[#f5f9f6]">
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Open navigation</span>
               </summary>
-              <div className="absolute right-0 top-full mt-2 flex w-52 flex-col rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                <Link href="/features" className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50">Features</Link>
-                <Link href="/how-it-works" className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50">How it works</Link>
-                <a href="#why-use-a-tracker" className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50">Why use a tracker?</a>
-                <a href="#faqs" className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50">FAQs</a>
-                <Link href="/signin" className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50">Sign in</Link>
+              <div className="absolute right-0 top-full z-50 mt-3 flex w-60 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2.5 shadow-xl shadow-[#183628]/10">
+                <Link href="/features" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Features</Link>
+                <Link href="/how-it-works" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">How it works</Link>
+                <div className="my-1 border-t border-[#edf1ed]" />
+                <p className="px-3.5 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#398263]">Solutions</p>
+                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Compliance tracker software</Link>
+                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Track compliance requirements</Link>
+                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Licences &amp; renewals</Link>
+                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Corrective action tracker</Link>
+                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Spreadsheet alternative</Link>
+                <a href="#why-use-a-tracker" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Why use a tracker?</a>
+                <a href="#faqs" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">FAQs</a>
+                <Link href="/about" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">About</Link>
+                <div className="my-1 border-t border-[#edf1ed]" />
+                <Link href="/signin" className="rounded-xl px-3.5 py-3 text-sm font-semibold text-[#174b3b] transition hover:bg-[#f2f7f3] sm:hidden">Sign in</Link>
               </div>
             </details>
           </div>
@@ -725,9 +853,9 @@ export default function HomePage() {
       <section className="border-y border-[#e8eee9] bg-[#f8faf8] px-5 py-8 sm:px-8 sm:py-9">
         <div className="mx-auto grid max-w-7xl gap-7 sm:grid-cols-3 sm:gap-8">
           {[
-            { icon: ClipboardList, title: 'Know what needs attention', text: 'Keep requirements and their current status visible.' },
-            { icon: FileCheck2, title: 'Keep evidence organised', text: 'Connect supporting documents to the work they support.' },
-            { icon: Clock3, title: 'Keep responsibilities clear', text: 'Track owners, actions and important review dates.' },
+            { icon: ClipboardList, title: 'Know what needs attention', text: 'See current requirement status at a glance.' },
+            { icon: FileCheck2, title: 'Keep evidence organised', text: 'Keep supporting files linked to relevant work.' },
+            { icon: Clock3, title: 'Keep responsibilities clear', text: 'See who owns each action and review date.' },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -797,6 +925,7 @@ export default function HomePage() {
 
           <div className="space-y-20 lg:space-y-28">
             <ProductShowcase
+              defaultOpen
               eyebrow="01 / COMPLIANCE REGISTER"
               title="Keep every requirement in a structured register."
               description="Build a record for each requirement, with its category, current status, accountable owner and next review date."
@@ -936,9 +1065,6 @@ export default function HomePage() {
             <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
               Instead of keeping this information across separate spreadsheets, folders and email conversations, a dedicated workspace brings related compliance activities together so they are easier to manage and review.
             </p>
-            <p className="mt-5 text-sm font-semibold leading-6 text-[#34483d]">
-              ComplianceTracker is designed for businesses that want a clearer, more organised way to manage this work.
-            </p>
           </div>
           <div className="rounded-2xl border border-[#e4ece5] bg-white p-6 sm:p-8">
             <h3 className="text-lg font-bold text-[#263d30]">Who can use a compliance tracker?</h3>
@@ -958,110 +1084,6 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Spreadsheet comparison */}
-      <section className="px-5 py-16 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">CHOOSING THE RIGHT APPROACH</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
-              Compliance tracker vs spreadsheet.
-            </h2>
-            <p className="mt-4 text-base leading-7 text-slate-500">
-              Both can help organise information. The difference becomes clearer as requirements, evidence and team responsibilities grow.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#e6ede7] bg-white p-6 sm:p-8">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <h3 className="text-lg font-bold text-[#263d30]">Using a spreadsheet</h3>
-              </div>
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                Often sufficient for a small, straightforward tracking process.
-              </p>
-              <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-600">
-                <li className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-[#398263]" /> Flexible lists and columns.</li>
-                <li className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-[#398263]" /> Familiar and easy to start using.</li>
-                <li className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-[#398263]" /> May require manual coordination as work grows.</li>
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-[#cfe1d3] bg-[#f7fbf7] p-6 sm:p-8">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e5f2e8] text-[#398263]">
-                  <ShieldCheck className="h-5 w-5" />
-                </span>
-                <h3 className="text-lg font-bold text-[#263d30]">Using a compliance tracker</h3>
-              </div>
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                A more connected approach when several people manage related compliance work.
-              </p>
-              <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-600">
-                <li className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-[#398263]" /> Requirements, statuses and owners in a register.</li>
-                <li className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-[#398263]" /> Evidence linked to relevant records.</li>
-                <li className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-[#398263]" /> Actions, reviews and reports in one workspace.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Explore compliance resources */}
-      <section className="border-y border-[#e8eee9] bg-[#f8faf8] px-5 py-16 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">
-              EXPLORE YOUR OPTIONS
-            </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
-              Find the right approach to compliance tracking.
-            </h2>
-            <p className="mt-4 text-base leading-7 text-slate-500">
-              Explore our guides to dedicated compliance software and spreadsheet-based tracking.
-            </p>
-          </div>
-
-          <div className="mt-9 grid gap-5 md:grid-cols-2">
-            <Link
-              href="/compliance-tracker-software"
-              className="group rounded-2xl border border-[#cfe1d3] bg-white p-6 transition hover:-translate-y-1 hover:border-[#a9c9b3] hover:shadow-md sm:p-8"
-            >
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#398263]">
-                DEDICATED SOFTWARE
-              </p>
-              <h3 className="mt-3 text-xl font-bold text-[#263d30]">
-                Compliance Tracker Software
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-500">
-                See how ComplianceTracker brings requirements, evidence, corrective actions and licence renewals together in one workspace.
-              </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition group-hover:text-[#174b3b]">
-                Explore the software <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
-
-            <Link
-              href="/compliance-tracker-spreadsheet-alternative"
-              className="group rounded-2xl border border-[#e6ede7] bg-white p-6 transition hover:-translate-y-1 hover:border-[#a9c9b3] hover:shadow-md sm:p-8"
-            >
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#398263]">
-                SPREADSHEET ALTERNATIVE
-              </p>
-              <h3 className="mt-3 text-xl font-bold text-[#263d30]">
-                Compliance Tracker Spreadsheet Alternative
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-slate-500">
-                Compare spreadsheet-based tracking with a dedicated workspace as requirements, evidence and team responsibilities grow.
-              </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition group-hover:text-[#174b3b]">
-                Compare the options <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
           </div>
         </div>
       </section>
@@ -1116,22 +1138,53 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#e8eee9] bg-white px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
-          <div className="flex flex-col items-center gap-2 sm:items-start">
-            <Brand />
-            <p className="text-[11px] text-slate-400">A clearer way to keep business compliance organised.</p>
+      <footer className="border-t border-[#e5ece7] bg-[#f7faf8] px-5 pb-7 pt-14 sm:px-8 sm:pt-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-10 border-b border-[#e5ece7] pb-11 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-12">
+            <div className="max-w-sm">
+              <Brand />
+              <p className="mt-5 text-sm leading-7 text-slate-500">
+                A clearer way to organise business compliance requirements, supporting documents, responsibilities and follow-up.
+              </p>
+              <Link href="/signup" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#258568] transition hover:text-[#174b3b]">
+                Get started <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#19372b]">Product</h2>
+              <nav aria-label="Product links" className="mt-5 flex flex-col items-start gap-3.5 text-sm text-slate-500">
+                <Link href="/features" className="transition hover:text-[#258568]">Features</Link>
+                <Link href="/compliance-tracker-software" className="transition hover:text-[#258568]">Compliance tracker software</Link>
+                <Link href="/compliance-renewal-tracker" className="transition hover:text-[#258568]">Compliance renewal tracker</Link>
+                <Link href="/corrective-action-tracker" className="transition hover:text-[#258568]">Corrective action tracker</Link>
+              </nav>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#19372b]">Explore</h2>
+              <nav aria-label="Explore links" className="mt-5 flex flex-col items-start gap-3.5 text-sm text-slate-500">
+                <Link href="/how-it-works" className="transition hover:text-[#258568]">How it works</Link>
+                <Link href="/track-compliance-requirements" className="transition hover:text-[#258568]">Track compliance requirements</Link>
+                <Link href="/compliance-tracker-spreadsheet-alternative" className="transition hover:text-[#258568]">Spreadsheet alternative</Link>
+                <Link href="/about" className="transition hover:text-[#258568]">About</Link>
+                <Link href="/faq" className="transition hover:text-[#258568]">FAQs</Link>
+              </nav>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#19372b]">Your account</h2>
+              <nav aria-label="Account links" className="mt-5 flex flex-col items-start gap-3.5 text-sm text-slate-500">
+                <Link href="/signin" className="transition hover:text-[#258568]">Sign in</Link>
+                <Link href="/signup" className="transition hover:text-[#258568]">Create an account</Link>
+              </nav>
+            </div>
           </div>
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500">
-            <Link href="/features" className="transition hover:text-[#258568]">Features</Link>
-            <Link href="/how-it-works" className="transition hover:text-[#258568]">How it works</Link>
-            <Link href="/about" className="transition hover:text-[#258568]">About</Link>
-            <Link href="/faq" className="transition hover:text-[#258568]">FAQs</Link>
-            <Link href="/signin" className="transition hover:text-[#258568]">Sign in</Link>
-          </nav>
-          <p className="text-[11px] text-slate-400">
-            © {new Date().getFullYear()} ComplianceTracker. All rights reserved.
-          </p>
+
+          <div className="flex flex-col gap-3 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} ComplianceTracker. All rights reserved.</p>
+            <p>Business compliance, made clearer.</p>
+          </div>
         </div>
       </footer>
     </main>
