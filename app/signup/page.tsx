@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import AuthLayout from '@/components/auth/AuthLayout';
+import { supabase } from '@/lib/supabase-client';
 
 export default function SignUpPage() {
   const [name, setName] = useState('');
@@ -14,6 +15,7 @@ export default function SignUpPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const router = useRouter();
   const submissionInProgress = useRef(false);
 
@@ -87,6 +89,41 @@ export default function SignUpPage() {
     } finally {
       submissionInProgress.current = false;
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (oauthLoading || loading) return;
+
+    const trimmedWorkspaceName = workspaceName.trim();
+
+    if (!trimmedWorkspaceName) {
+      toast.error('Please enter a workspace name before continuing with Google.');
+      return;
+    }
+
+    if (trimmedWorkspaceName.length > 100) {
+      toast.error('Workspace name must be 100 characters or fewer.');
+      return;
+    }
+
+    setOauthLoading(true);
+
+    try {
+      const callbackUrl = new URL('/auth/callback', window.location.origin);
+      callbackUrl.searchParams.set('next', '/dashboard');
+      callbackUrl.searchParams.set('workspaceName', trimmedWorkspaceName);
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: callbackUrl.toString() },
+      });
+
+      if (error) throw error;
+    } catch (error: unknown) {
+      console.error('Google sign-up error:', error);
+      toast.error(error instanceof Error ? error.message : 'Unable to continue with Google.');
+      setOauthLoading(false);
     }
   };
 
@@ -189,13 +226,34 @@ export default function SignUpPage() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || oauthLoading}
           className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? 'Creating account...' : 'Create account'}
           {!loading && <ArrowRight className="h-4 w-4" />}
         </button>
       </form>
+
+      <div className="my-6 flex items-center gap-3">
+        <div className="h-px flex-1 bg-slate-200" />
+        <span className="text-xs font-medium text-slate-400">OR CONTINUE WITH</span>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
+      <button
+        type="button"
+        onClick={handleGoogleSignIn}
+        disabled={loading || oauthLoading}
+        className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-300 focus:outline-none focus:ring-4 focus:ring-slate-200/60 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)" />
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.98 46.98 31.82 46.98 24.55z" />
+          <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19z" transform="translate(0 4)" />
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" transform="translate(0 -4)" />
+        </svg>
+        {oauthLoading ? 'Connecting to Google...' : 'Continue with Google'}
+      </button>
 
       <div className="mt-6 border-t border-slate-100 pt-5 text-center">
         <p className="text-sm text-slate-500">
