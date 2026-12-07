@@ -2045,15 +2045,15 @@ export default function Dashboard() {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } md:translate-x-0`}
       >
-        <div className="flex h-20 shrink-0 items-center gap-3 border-b border-slate-100 px-5">
+        <div className="flex h-20 shrink-0 items-center gap-2 border-b border-slate-100 px-3 md:gap-3 md:px-5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight text-slate-900">
+            <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 md:text-base">
               ComplianceTracker
             </h1>
-            <p className="text-xs text-slate-500">Compliance workspace</p>
+            <p className="text-[10px] text-slate-500 md:text-xs">Compliance workspace</p>
           </div>
           <button
             type="button"
@@ -2229,19 +2229,19 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content Area */}
-      <main className="mx-auto w-full max-w-7xl bg-slate-50 px-4 py-6 sm:px-6 sm:py-8 md:px-8 md:ml-64">
+      <main className="mx-0 w-full max-w-none bg-slate-50 px-4 py-6 sm:px-6 sm:py-8 md:ml-64 md:w-[calc(100%-16rem)] md:px-8 lg:px-10">
         {loading ? (
           <div className="space-y-7" aria-label="Loading workspace" aria-busy="true">
             {activeTab === 'dashboard' && (
-              <div className="space-y-7">
+              <div className="space-y-8">
                 <div className="space-y-3">
                   <SkeletonBlock className="h-4 w-36" />
                   <SkeletonBlock className="h-8 w-64 max-w-full" />
                   <SkeletonBlock className="h-4 w-80 max-w-full" />
                 </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-4">
                   {[1, 2, 3, 4].map((item) => (
-                    <div key={item} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div key={item} className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md">
                       <SkeletonBlock className="h-4 w-28" />
                       <SkeletonBlock className="mt-4 h-9 w-20" />
                       <SkeletonBlock className="mt-3 h-3 w-32" />
@@ -2249,7 +2249,7 @@ export default function Dashboard() {
                   ))}
                 </div>
                 <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
+                  <div className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md xl:col-span-3">
                     <SkeletonBlock className="h-5 w-44" />
                     <div className="mt-6 flex items-center gap-6">
                       <SkeletonBlock className="h-40 w-40 shrink-0 rounded-full" />
@@ -2258,14 +2258,14 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
+                  <div className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md xl:col-span-2">
                     <SkeletonBlock className="h-5 w-40" />
                     <div className="mt-6 space-y-5">
                       {[1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-12 w-full" />)}
                     </div>
                   </div>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.05)] transition-shadow hover:shadow-md">
                   <SkeletonBlock className="h-5 w-48" />
                   <div className="mt-6 space-y-4">
                     {[1, 2, 3, 4, 5].map((item) => <SkeletonBlock key={item} className="h-12 w-full" />)}
