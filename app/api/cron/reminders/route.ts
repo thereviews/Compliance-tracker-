@@ -369,6 +369,27 @@ export async function GET(req: Request) {
           timing = `This requirement is due in ${reminderDays} days.`;
         }
 
+        const urgency = reminderDays === -1
+          ? {
+              background: '#fef2f2',
+              border: '#dc2626',
+              text: '#991b1b',
+              subject: 'Overdue',
+            }
+          : reminderDays === 0
+            ? {
+                background: '#fffbeb',
+                border: '#d97706',
+                text: '#92400e',
+                subject: 'Due today',
+              }
+            : {
+                background: '#eff8f2',
+                border: '#398263',
+                text: '#245b43',
+                subject: `Due in ${reminderDays} days`,
+              };
+
         const appUrl =
           process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
 
@@ -401,14 +422,14 @@ export async function GET(req: Request) {
           <div style="margin:0;padding:32px 16px;background-color:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#263238;">
             <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e9ed;border-radius:12px;overflow:hidden;">
               <div style="padding:24px 32px;background-color:#ffffff;border-bottom:1px solid #edf0f2;">
-                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#16845b;">ComplianceTracker</div>
+                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#123c32;">ComplianceTracker</div>
                 <div style="margin-top:5px;font-size:13px;color:#718096;">Stay on top of your compliance</div>
               </div>
               <div style="padding:30px 32px;">
                 <p style="margin:0 0 20px;font-size:15px;">${safeGreeting}</p>
                 <h1 style="margin:0 0 14px;font-size:23px;line-height:1.3;color:#1f2937;">Compliance requirement reminder</h1>
-                <div style="margin:0 0 24px;padding:14px 16px;background-color:#f0f8f4;border-left:4px solid #16845b;border-radius:4px;">
-                  <p style="margin:0;font-size:15px;font-weight:600;color:#245b43;">${safeTiming}</p>
+                <div style="margin:0 0 24px;padding:14px 16px;background-color:${urgency.background};border-left:4px solid ${urgency.border};border-radius:4px;">
+                  <p style="margin:0;font-size:15px;font-weight:600;color:${urgency.text};">${safeTiming}</p>
                 </div>
                 <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#536170;">Here are the details of the requirement that needs your attention:</p>
                 <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">
@@ -431,13 +452,13 @@ export async function GET(req: Request) {
                 </table>
                 ${dashboardUrl ? `
                   <div style="margin:28px 0 8px;text-align:center;">
-                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#16845b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review requirement</a>
+                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#123c32;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review requirement</a>
                   </div>
                 ` : ''}
                 <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#718096;">Please review this requirement and take any necessary action before the deadline.</p>
               </div>
               <div style="padding:20px 32px;background-color:#f8faf9;border-top:1px solid #edf0f2;">
-                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">This is an automated reminder from ComplianceTracker. You are receiving it because of your workspace membership.</p>
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">You're receiving this email because a reminder is due for an item in your ComplianceTracker workspace.</p>
               </div>
             </div>
           </div>
@@ -446,7 +467,7 @@ export async function GET(req: Request) {
         try {
           await sendReminderEmail({
             to: recipientEmail,
-            subject: `Compliance reminder: ${title}`,
+            subject: `${urgency.subject}: ${title}`,
             text,
             html,
           });
@@ -622,6 +643,27 @@ export async function GET(req: Request) {
           timing = `This action is due in ${reminderDays} days.`;
         }
 
+        const urgency = reminderDays === -1
+          ? {
+              background: '#fef2f2',
+              border: '#dc2626',
+              text: '#991b1b',
+              subject: 'Overdue',
+            }
+          : reminderDays === 0
+            ? {
+                background: '#fffbeb',
+                border: '#d97706',
+                text: '#92400e',
+                subject: 'Due today',
+              }
+            : {
+                background: '#eff8f2',
+                border: '#398263',
+                text: '#245b43',
+                subject: `Due in ${reminderDays} days`,
+              };
+
         const appUrl =
           process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
 
@@ -654,14 +696,14 @@ export async function GET(req: Request) {
           <div style="margin:0;padding:32px 16px;background-color:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#263238;">
             <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e9ed;border-radius:12px;overflow:hidden;">
               <div style="padding:24px 32px;background-color:#ffffff;border-bottom:1px solid #edf0f2;">
-                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#16845b;">ComplianceTracker</div>
+                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#123c32;">ComplianceTracker</div>
                 <div style="margin-top:5px;font-size:13px;color:#718096;">Stay on top of your compliance</div>
               </div>
               <div style="padding:30px 32px;">
                 <p style="margin:0 0 20px;font-size:15px;">${safeGreeting}</p>
                 <h1 style="margin:0 0 14px;font-size:23px;line-height:1.3;color:#1f2937;">Corrective action reminder</h1>
-                <div style="margin:0 0 24px;padding:14px 16px;background-color:#f0f8f4;border-left:4px solid #16845b;border-radius:4px;">
-                  <p style="margin:0;font-size:15px;font-weight:600;color:#245b43;">${safeTiming}</p>
+                <div style="margin:0 0 24px;padding:14px 16px;background-color:${urgency.background};border-left:4px solid ${urgency.border};border-radius:4px;">
+                  <p style="margin:0;font-size:15px;font-weight:600;color:${urgency.text};">${safeTiming}</p>
                 </div>
                 <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#536170;">Here are the details of the action that needs your attention:</p>
                 <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">
@@ -686,13 +728,13 @@ export async function GET(req: Request) {
                 </table>
                 ${dashboardUrl ? `
                   <div style="margin:28px 0 8px;text-align:center;">
-                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#16845b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review action</a>
+                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#123c32;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review action</a>
                   </div>
                 ` : ''}
                 <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#718096;">Please review this action and update its progress as needed.</p>
               </div>
               <div style="padding:20px 32px;background-color:#f8faf9;border-top:1px solid #edf0f2;">
-                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">This is an automated reminder from ComplianceTracker. You are receiving it because of your workspace membership.</p>
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">You're receiving this email because a reminder is due for an item in your ComplianceTracker workspace.</p>
               </div>
             </div>
           </div>
@@ -701,7 +743,7 @@ export async function GET(req: Request) {
         try {
           await sendReminderEmail({
             to: recipientEmail,
-            subject: `Compliance action reminder: ${title}`,
+            subject: `${urgency.subject}: ${title}`,
             text,
             html,
           });
@@ -876,6 +918,27 @@ export async function GET(req: Request) {
           timing = `This licence or renewal expires in ${reminderDays} days.`;
         }
 
+        const urgency = reminderDays === -1
+          ? {
+              background: '#fef2f2',
+              border: '#dc2626',
+              text: '#991b1b',
+              subject: 'Overdue',
+            }
+          : reminderDays === 0
+            ? {
+                background: '#fffbeb',
+                border: '#d97706',
+                text: '#92400e',
+                subject: 'Due today',
+              }
+            : {
+                background: '#eff8f2',
+                border: '#398263',
+                text: '#245b43',
+                subject: `Due in ${reminderDays} days`,
+              };
+
         const appUrl =
           process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
 
@@ -910,14 +973,14 @@ export async function GET(req: Request) {
           <div style="margin:0;padding:32px 16px;background-color:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#263238;">
             <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e9ed;border-radius:12px;overflow:hidden;">
               <div style="padding:24px 32px;background-color:#ffffff;border-bottom:1px solid #edf0f2;">
-                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#16845b;">ComplianceTracker</div>
+                <div style="font-size:22px;font-weight:700;letter-spacing:-0.4px;color:#123c32;">ComplianceTracker</div>
                 <div style="margin-top:5px;font-size:13px;color:#718096;">Stay on top of your compliance</div>
               </div>
               <div style="padding:30px 32px;">
                 <p style="margin:0 0 20px;font-size:15px;">${safeGreeting}</p>
                 <h1 style="margin:0 0 14px;font-size:23px;line-height:1.3;color:#1f2937;">Licence and renewal reminder</h1>
-                <div style="margin:0 0 24px;padding:14px 16px;background-color:#f0f8f4;border-left:4px solid #16845b;border-radius:4px;">
-                  <p style="margin:0;font-size:15px;font-weight:600;color:#245b43;">${safeTiming}</p>
+                <div style="margin:0 0 24px;padding:14px 16px;background-color:${urgency.background};border-left:4px solid ${urgency.border};border-radius:4px;">
+                  <p style="margin:0;font-size:15px;font-weight:600;color:${urgency.text};">${safeTiming}</p>
                 </div>
                 <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#536170;">Here are the details of the licence or renewal that needs your attention:</p>
                 <table role="presentation" style="width:100%;border-collapse:collapse;font-size:14px;">
@@ -948,13 +1011,13 @@ export async function GET(req: Request) {
                 </table>
                 ${dashboardUrl ? `
                   <div style="margin:28px 0 8px;text-align:center;">
-                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#16845b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review renewals</a>
+                    <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:13px 24px;background-color:#123c32;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;border-radius:6px;">Review renewals</a>
                   </div>
                 ` : ''}
                 <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#718096;">Please review this licence or renewal and arrange any necessary renewal before it expires.</p>
               </div>
               <div style="padding:20px 32px;background-color:#f8faf9;border-top:1px solid #edf0f2;">
-                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">This is an automated reminder from ComplianceTracker. You are receiving it because of your workspace membership.</p>
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#87939d;">You're receiving this email because a reminder is due for an item in your ComplianceTracker workspace.</p>
               </div>
             </div>
           </div>
@@ -963,7 +1026,7 @@ export async function GET(req: Request) {
         try {
           await sendReminderEmail({
             to: recipientEmail,
-            subject: `Licence / renewal reminder: ${title}`,
+            subject: `${reminderDays === -1 ? 'Expired' : urgency.subject}: ${title}`,
             text,
             html,
           });
