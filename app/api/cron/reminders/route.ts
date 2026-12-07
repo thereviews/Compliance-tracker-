@@ -4,7 +4,6 @@ import { supabaseAdmin } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 
-const TIME_ZONE = 'Africa/Nairobi';
 const REMINDER_DAYS = [30, 7, 1, 0];
 
 async function sendReminderEmail(message: {
@@ -45,18 +44,8 @@ async function sendReminderEmail(message: {
 }
 
 
-function getTodayInEAT(): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-
-  const part = (type: string) =>
-    parts.find((item) => item.type === type)?.value || '';
-
-  return `${part('year')}-${part('month')}-${part('day')}`;
+function getTodayUTC(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 function getDaysUntil(deadline: string, today: string): number {
@@ -246,7 +235,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const today = getTodayInEAT();
+    const today = getTodayUTC();
 
     const { data: requirements, error: requirementsError } =
       await supabaseAdmin
