@@ -95,24 +95,11 @@ export default function SignUpPage() {
   const handleGoogleSignIn = async () => {
     if (oauthLoading || loading) return;
 
-    const trimmedWorkspaceName = workspaceName.trim();
-
-    if (!trimmedWorkspaceName) {
-      toast.error('Please enter a workspace name before continuing with Google.');
-      return;
-    }
-
-    if (trimmedWorkspaceName.length > 100) {
-      toast.error('Workspace name must be 100 characters or fewer.');
-      return;
-    }
-
     setOauthLoading(true);
 
     try {
       const callbackUrl = new URL('/auth/callback', window.location.origin);
       callbackUrl.searchParams.set('next', '/dashboard');
-      callbackUrl.searchParams.set('workspaceName', trimmedWorkspaceName);
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

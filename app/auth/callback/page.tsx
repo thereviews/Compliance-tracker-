@@ -89,22 +89,21 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      const requestedWorkspaceName = url.searchParams.get('workspaceName')?.trim();
+      if (
+        session.user.app_metadata?.provider === 'google' &&
+        nextPath === '/dashboard'
+      ) {
+        const { data: memberships, error: membershipError } = await supabase
+          .from('workspace_members')
+          .select('workspace_id')
+          .eq('user_id', session.user.id)
+          .limit(1);
 
-      if (requestedWorkspaceName) {
-        if (requestedWorkspaceName.length > 100) {
-          toast.error('Workspace name must be 100 characters or fewer.');
-          router.replace('/dashboard');
+        if (membershipError) {
+          console.error('Google workspace lookup error:', membershipError);
+        } else if (!memberships || memberships.length === 0) {
+          router.replace('/setup-workspace');
           return;
-        }
-
-        const { error: metadataError } = await supabase.auth.updateUser({
-          data: { workspace_name: requestedWorkspaceName },
-        });
-
-        if (metadataError) {
-          console.error('Workspace metadata update error:', metadataError);
-          toast.error('Your account was connected, but the workspace name could not be saved. You can update it in Settings.');
         }
       }
 

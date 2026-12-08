@@ -482,6 +482,13 @@ export default function Dashboard() {
         return;
       }
 
+      // Google accounts must complete workspace setup before workspace creation.
+      if (user.app_metadata?.provider === 'google') {
+        router.replace('/setup-workspace');
+        setLoading(false);
+        return;
+      }
+
       // Create a workspace only when the user has no memberships.
       const { data: createdWorkspace, error: createError } =
         await supabase.rpc('create_default_workspace');
