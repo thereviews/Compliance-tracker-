@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthClient } from '@/lib/supabase';
+import { writeActivityLog } from '@/lib/activity-log';
 
 async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
   try {
@@ -245,6 +246,22 @@ export async function POST(req: Request) {
 
     if (error) throw error;
 
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user!.id,
+      eventType: 'created',
+      entityType: 'compliance_actions',
+      entityId: data.id,
+      details: {
+        title: { from: null, to: data.title },
+        description: { from: null, to: data.description },
+        requirement_id: { from: null, to: data.requirement_id },
+        assignee_id: { from: null, to: data.assignee_id },
+        due_date: { from: null, to: data.due_date },
+        status: { from: null, to: data.status }
+      }
+    });
+
     return NextResponse.json({
       success: true,
       action: data
@@ -358,7 +375,7 @@ export async function PATCH(req: Request) {
 
     const { data: existing, error: lookupError } = await supabase
       .from('compliance_actions')
-      .select('id, created_by')
+      .select('*')
       .eq('id', actionId)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
@@ -387,6 +404,29 @@ export async function PATCH(req: Request) {
       .single();
 
     if (error) throw error;
+
+    const changes = Object.fromEntries(
+      Object.keys(updates)
+        .filter((key) => !Object.is(existing[key] ?? null, data[key] ?? null))
+        .map((key) => [
+          key,
+          {
+            from: existing[key] ?? null,
+            to: data[key] ?? null
+          }
+        ])
+    );
+
+    if (Object.keys(changes).length > 0) {
+      await writeActivityLog({
+        workspaceId,
+        actorUserId: user!.id,
+        eventType: 'updated',
+        entityType: 'compliance_actions',
+        entityId: data.id,
+        details: changes
+      });
+    }
 
     return NextResponse.json({ success: true, action: data });
   } catch (error: unknown) {
@@ -434,13 +474,27 @@ export async function DELETE(req: Request) {
       .delete()
       .eq('id', actionId)
       .eq('workspace_id', workspaceId)
-      .select('id')
+      .select('*')
       .maybeSingle();
 
     if (error) throw error;
     if (!data) {
       return NextResponse.json({ success: false, error: 'Action not found in this workspace.' }, { status: 404 });
     }
+
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user!.id,
+      eventType: 'deleted',
+      entityType: 'compliance_actions',
+      entityId: data.id,
+      details: {
+        title: { from: data.title, to: null },
+        status: { from: data.status, to: null },
+        due_date: { from: data.due_date, to: null },
+        assignee_id: { from: data.assignee_id, to: null }
+      }
+    });
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

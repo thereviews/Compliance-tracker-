@@ -4560,6 +4560,7 @@ export default function Dashboard() {
                     <option value="compliance_requirements">Requirements</option>
                     <option value="compliance_actions">Actions</option>
                     <option value="compliance_evidence">Evidence</option>
+                    <option value="compliance_renewals">Licences &amp; Renewals</option>
                     <option value="workspace_member">Team members</option>
                   </select>
                 </div>
@@ -4625,7 +4626,7 @@ export default function Dashboard() {
                     {activityLogs.length === 0 ? 'No activity recorded yet' : 'No matching activity found'}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
-                    {activityLogs.length === 0 ? 'Changes to requirements, actions and evidence will appear here.' : 'Try changing your search or filters.'}
+                    {activityLogs.length === 0 ? 'Changes to requirements, actions, evidence and licences or renewals will appear here.' : 'Try changing your search or filters.'}
                   </p>
                 </div>
               ) : (
@@ -4640,6 +4641,7 @@ export default function Dashboard() {
                       compliance_requirements: 'Compliance requirement',
                       compliance_actions: 'Action',
                       compliance_evidence: 'Evidence',
+                      compliance_renewals: 'Licence / renewal',
                       workspace_member: 'Workspace member'
                     };
 

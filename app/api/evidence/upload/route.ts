@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthClient } from '@/lib/supabase';
+import { writeActivityLog } from '@/lib/activity-log';
 import { ai, complianceExtractionSchema, renewalExtractionSchema } from '@/lib/gemini';
 
 export const runtime = 'nodejs';
@@ -518,6 +519,19 @@ export async function POST(req: Request) {
 
     databaseDurationMs = Math.round(performance.now() - databaseStartedAt);
     evidenceSaved = true;
+
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user.id,
+      eventType: 'created',
+      entityType: 'compliance_evidence',
+      entityId: evidenceRecord.id,
+      details: {
+        file_name: { from: null, to: evidenceRecord.file_name },
+        document_type: { from: null, to: evidenceRecord.document_type },
+        requirement_id: { from: null, to: evidenceRecord.requirement_id }
+      }
+    });
 
     // 8. Save evidence only. Requirements and actions require user review.
     const savedEvidence = evidenceRecord;

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthClient } from '@/lib/supabase';
+import { writeActivityLog } from '@/lib/activity-log';
 
 async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
   try {
@@ -289,6 +290,23 @@ export async function POST(req: Request) {
 
     if (error) throw error;
 
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user!.id,
+      eventType: 'created',
+      entityType: 'compliance_renewals',
+      entityId: data.id,
+      details: {
+        title: { from: null, to: data.title },
+        category: { from: null, to: data.category },
+        issue_date: { from: null, to: data.issue_date },
+        expiry_date: { from: null, to: data.expiry_date },
+        issuing_authority: { from: null, to: data.issuing_authority },
+        reference_number: { from: null, to: data.reference_number },
+        owner_id: { from: null, to: data.owner_id }
+      }
+    });
+
     return NextResponse.json({ success: true, renewal: data }, { status: 201 });
   } catch (error: unknown) {
     console.error('Renewals POST error:', error);
@@ -330,7 +348,7 @@ export async function PATCH(req: Request) {
 
     const { data: existing, error: lookupError } = await supabase
       .from('compliance_renewals')
-      .select('id, created_by, issue_date, expiry_date')
+      .select('*')
       .eq('id', renewalId)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
@@ -394,6 +412,26 @@ export async function PATCH(req: Request) {
 
     if (error) throw error;
 
+    const changes: Record<string, { from: unknown; to: unknown }> = {};
+    for (const key of Object.keys(updates)) {
+      const before = existing[key] ?? null;
+      const after = data[key] ?? null;
+      if (!Object.is(before, after)) {
+        changes[key] = { from: before, to: after };
+      }
+    }
+
+    if (Object.keys(changes).length > 0) {
+      await writeActivityLog({
+        workspaceId,
+        actorUserId: user!.id,
+        eventType: 'updated',
+        entityType: 'compliance_renewals',
+        entityId: data.id,
+        details: changes
+      });
+    }
+
     return NextResponse.json({ success: true, renewal: data });
   } catch (error: unknown) {
     console.error('Renewals PATCH error:', error);
@@ -446,7 +484,7 @@ export async function DELETE(req: Request) {
       .delete()
       .eq('id', renewalId)
       .eq('workspace_id', workspaceId)
-      .select('id')
+      .select('*')
       .maybeSingle();
 
     if (error) throw error;
@@ -456,6 +494,23 @@ export async function DELETE(req: Request) {
         { status: 404 }
       );
     }
+
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user!.id,
+      eventType: 'deleted',
+      entityType: 'compliance_renewals',
+      entityId: data.id,
+      details: {
+        title: { from: data.title, to: null },
+        category: { from: data.category, to: null },
+        issue_date: { from: data.issue_date, to: null },
+        expiry_date: { from: data.expiry_date, to: null },
+        issuing_authority: { from: data.issuing_authority, to: null },
+        reference_number: { from: data.reference_number, to: null },
+        owner_id: { from: data.owner_id, to: null }
+      }
+    });
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {

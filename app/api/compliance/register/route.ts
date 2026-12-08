@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthClient } from '@/lib/supabase';
+import { writeActivityLog } from '@/lib/activity-log';
 
 async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
   try {
@@ -320,6 +321,23 @@ export async function POST(req: Request) {
 
     createdRequirementId = requirement.id;
 
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user.id,
+      eventType: 'created',
+      entityType: 'compliance_requirements',
+      entityId: requirement.id,
+      details: {
+        title: { from: null, to: requirement.title },
+        description: { from: null, to: requirement.description },
+        obligation_source: { from: null, to: requirement.obligation_source },
+        priority: { from: null, to: requirement.priority },
+        deadline: { from: null, to: requirement.deadline },
+        status: { from: null, to: requirement.status },
+        owner_id: { from: null, to: requirement.owner_id }
+      }
+    });
+
     // 7. Link evidence only when one was supplied.
     if (hasEvidence) {
       const { error: linkError } = await supabase
@@ -424,7 +442,7 @@ export async function PATCH(req: Request) {
 
     const { data: existingRequirement, error: existingError } = await supabase
       .from('compliance_requirements')
-      .select('id, created_by')
+      .select('*')
       .eq('id', requirementId)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
@@ -591,6 +609,29 @@ export async function PATCH(req: Request) {
       );
     }
 
+    const changes = Object.fromEntries(
+      Object.keys(updates)
+        .filter((key) => !Object.is(existingRequirement[key] ?? null, requirement[key] ?? null))
+        .map((key) => [
+          key,
+          {
+            from: existingRequirement[key] ?? null,
+            to: requirement[key] ?? null
+          }
+        ])
+    );
+
+    if (Object.keys(changes).length > 0) {
+      await writeActivityLog({
+        workspaceId,
+        actorUserId: user.id,
+        eventType: 'updated',
+        entityType: 'compliance_requirements',
+        entityId: requirement.id,
+        details: changes
+      });
+    }
+
     return NextResponse.json({ success: true, requirement });
   } catch (error: unknown) {
     console.error('[REGISTER UPDATE ERROR]', error);
@@ -660,7 +701,7 @@ export async function DELETE(req: Request) {
       .delete()
       .eq('id', requirementId)
       .eq('workspace_id', workspaceId)
-      .select('id')
+      .select('*')
       .maybeSingle();
 
     if (deleteError) throw new Error(deleteError.message);
@@ -671,6 +712,20 @@ export async function DELETE(req: Request) {
         { status: 404 }
       );
     }
+
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user.id,
+      eventType: 'deleted',
+      entityType: 'compliance_requirements',
+      entityId: requirement.id,
+      details: {
+        title: { from: requirement.title, to: null },
+        status: { from: requirement.status, to: null },
+        priority: { from: requirement.priority, to: null },
+        deadline: { from: requirement.deadline, to: null }
+      }
+    });
 
     return NextResponse.json({
       success: true,

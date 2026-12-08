@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthClient } from '@/lib/supabase';
+import { writeActivityLog } from '@/lib/activity-log';
 
 export const runtime = 'nodejs';
 
@@ -82,7 +83,7 @@ export async function DELETE(req: Request) {
 
     const { data: evidence, error: lookupError } = await supabase
       .from('compliance_evidence')
-      .select('id, file_path')
+      .select('id, file_path, file_name, document_type, requirement_id')
       .eq('id', evidenceId)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
@@ -164,6 +165,19 @@ export async function DELETE(req: Request) {
         { status: 404 }
       );
     }
+
+    await writeActivityLog({
+      workspaceId,
+      actorUserId: user.id,
+      eventType: 'deleted',
+      entityType: 'compliance_evidence',
+      entityId: evidence.id,
+      details: {
+        file_name: { from: evidence.file_name, to: null },
+        document_type: { from: evidence.document_type, to: null },
+        requirement_id: { from: evidence.requirement_id, to: null }
+      }
+    });
 
     return NextResponse.json({
       success: true,
