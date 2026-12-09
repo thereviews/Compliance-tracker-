@@ -14,6 +14,7 @@ import {
   ListTodo,
   ShieldCheck,
   Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 
@@ -75,8 +76,22 @@ const steps = [
     tip: 'Use this for business licences, insurance certificates, operating permits and professional certifications. These are renewal records, not ordinary evidence uploads.',
   },
   {
+    label: 'Your team',
+    eyebrow: 'STEP 4 · BRING YOUR TEAM',
+    title: 'Invite colleagues to share the work.',
+    description:
+      'Compliance is easier when responsibilities are shared. Invite colleagues so they can access the workspace and help manage requirements, evidence and follow-up actions.',
+    icon: Users,
+    points: [
+      'Open Account Settings in your workspace.',
+      'Find Invite a team member and enter your colleague’s email address.',
+      'Choose a workspace role (Member or Admin), then select Send invitation.',
+    ],
+    tip: 'Owners and Admins can send invitations. Only workspace Owners can change member roles. Start by inviting the people responsible for your compliance work.',
+  },
+  {
     label: 'Actions & review',
-    eyebrow: 'STEP 4 · TURN GAPS INTO WORK',
+    eyebrow: 'STEP 5 · TURN GAPS INTO WORK',
     title: 'Assign the work and keep an eye on progress.',
     description:
       'When something needs attention, create an action so someone is responsible for following it up.',
@@ -94,6 +109,7 @@ const setupChecklist = [
   'Create your first requirement in Compliance Register.',
   'Upload supporting evidence and link it to that requirement.',
   'Record any relevant licence, insurance or permit expiry dates.',
+  'Invite a colleague to your workspace.',
   'Create an action for something that needs follow-up.',
   'Check your Dashboard for deadlines and outstanding work.',
 ];
@@ -330,6 +346,10 @@ export function WelcomeOnboarding({
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
                     <CalendarDays className="h-3.5 w-3.5" />
                     Renewals
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                    <Users className="h-3.5 w-3.5" />
+                    Team
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
                     <ListTodo className="h-3.5 w-3.5" />
