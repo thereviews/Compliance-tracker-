@@ -141,7 +141,12 @@ export async function POST(req: Request) {
         options: {
           data: {
             full_name: name,
-            ...(invitationToken ? {} : { workspace_name: workspaceName }),
+            ...(invitationToken
+              ? {}
+              : {
+                  workspace_name: workspaceName,
+                  onboarding_status: 'pending',
+                }),
           },
           redirectTo: callbackUrl.toString(),
         },

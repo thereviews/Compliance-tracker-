@@ -11,10 +11,9 @@ import AuthProcessingIndicator from '@/components/auth/AuthProcessingIndicator';
 export default function SetupWorkspacePage() {
   const router = useRouter();
   const [workspaceName, setWorkspaceName] = useState('');
-  const [accountName, setAccountName] = useState('');
-  const [email, setEmail] = useState('');
   const [checking, setChecking] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isNewGoogleSignup, setIsNewGoogleSignup] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -49,12 +48,20 @@ export default function SetupWorkspacePage() {
         return;
       }
 
-      const metadata = user.user_metadata || {};
-      const profileName =
-        metadata.full_name || metadata.name || metadata.user_name || '';
+      const createdAt = user.created_at
+        ? new Date(user.created_at).getTime()
+        : 0;
+      const lastSignInAt = user.last_sign_in_at
+        ? new Date(user.last_sign_in_at).getTime()
+        : 0;
+      const isNewGoogleAccount =
+        user.app_metadata?.provider === 'google' &&
+        createdAt > 0 &&
+        lastSignInAt > 0 &&
+        Math.abs(lastSignInAt - createdAt) <= 10 * 60 * 1000;
 
-      setAccountName(typeof profileName === 'string' ? profileName : '');
-      setEmail(user.email || '');
+      setIsNewGoogleSignup(isNewGoogleAccount);
+
       setChecking(false);
     };
 
@@ -93,6 +100,17 @@ export default function SetupWorkspacePage() {
 
       if (createError) throw createError;
 
+      if (isNewGoogleSignup) {
+        const { error: onboardingError } = await supabase.auth.updateUser({
+          data: { onboarding_status: 'pending' },
+        });
+
+        if (onboardingError) {
+          console.error('Could not set Google signup onboarding status:', onboardingError);
+          toast.error('Your workspace is ready, but the introduction could not be enabled.');
+        }
+      }
+
       toast.success('Your workspace is ready.');
       router.replace('/dashboard');
       router.refresh();
@@ -121,26 +139,9 @@ export default function SetupWorkspacePage() {
         </div>
       ) : (
         <div>
-          <p className="mb-3 text-sm font-semibold text-emerald-700">
-            Almost there
-          </p>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
             Set up your workspace
           </h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            Your Google account details are ready. Choose a name for the workspace
-            where your team will manage compliance.
-          </p>
-
-          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Your Google account
-            </p>
-            <p className="mt-2 text-sm font-semibold text-slate-800">
-              {accountName || 'Google account'}
-            </p>
-            <p className="mt-1 text-sm text-slate-500">{email}</p>
-          </div>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>

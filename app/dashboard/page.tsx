@@ -6,6 +6,7 @@ import { supabase, getAuthHeaders } from '@/lib/supabase-client';
 import { ShieldCheck, Upload, Plus, CheckCircle, Clock, AlertCircle, FileText, BarChart3, Settings, Users, UserRound, LogOut, LayoutDashboard, Menu, X, Activity, ArrowUpRight, CalendarDays, CheckCircle2, CircleAlert, FileCheck2, FileWarning, ListTodo, Pencil, Trash2 } from 'lucide-react';
 import { UploadEvidenceModal } from '@/components/UploadEvidenceModal';
 import { UploadRenewalModal } from '@/components/UploadRenewalModal';
+import { WelcomeOnboarding } from '@/components/WelcomeOnboarding';
 import { toast } from 'sonner';
 
 
@@ -131,6 +132,7 @@ export default function Dashboard() {
   const [actions, setActions] = useState<any[]>([]);
   const [renewals, setRenewals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showWelcomeOnboarding, setShowWelcomeOnboarding] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isEvidenceUploadOpen, setIsEvidenceUploadOpen] = useState(false);
   const [isRenewalUploadOpen, setIsRenewalUploadOpen] = useState(false);
@@ -165,6 +167,19 @@ export default function Dashboard() {
   );
 
   const WORKSPACE_CACHE_TTL = 20_000;
+
+  const completeWelcomeOnboarding = () => {
+    // Never block dashboard access while saving onboarding progress.
+    setShowWelcomeOnboarding(false);
+
+    void supabase.auth.updateUser({
+      data: { onboarding_status: 'completed' },
+    }).then(({ error }) => {
+      if (error) {
+        console.error('Could not update onboarding status:', error);
+      }
+    });
+  };
 
   const getCachedWorkspaceSection = (
     wsId: string,
@@ -352,6 +367,10 @@ export default function Dashboard() {
       }
 
       setCurrentUserId(user.id);
+
+      if (user.user_metadata?.onboarding_status === 'pending') {
+        setShowWelcomeOnboarding(true);
+      }
 
       const requestedParams = new URLSearchParams(window.location.search);
       const requestedTab = requestedParams.get('tab');
@@ -4816,7 +4835,25 @@ export default function Dashboard() {
 
             
 
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Welcome introduction
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Review the introduction to your compliance workspace and its main features.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowWelcomeOnboarding(true)}
+                className="rounded-xl border border-[#174b3b] px-4 py-2.5 text-sm font-semibold text-[#174b3b] transition hover:bg-[#eaf3ee]"
+              >
+                Replay introduction
+              </button>
+            </section>
+
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
                 <h3 className="text-base font-semibold text-slate-900">
                   Account information
@@ -5271,6 +5308,10 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+      )}
+
+      {showWelcomeOnboarding && (
+        <WelcomeOnboarding onComplete={completeWelcomeOnboarding} />
       )}
 
       {workspace && (
