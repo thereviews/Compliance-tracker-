@@ -781,10 +781,10 @@ export default function HomePage() {
             <a href="#why-use-a-tracker" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">Why use a tracker?</a>
             <a href="#faqs" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">FAQs</a>
           </nav>
-          <div className="flex shrink-0 items-center gap-3">
-            <Link href="/signin" className="hidden rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-[#f3f8f4] hover:text-[#174b3b] sm:inline-flex">Sign in</Link>
-            <Link href="/signup" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#174b3b] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#103b2e]">
-              Get started for free <ArrowRight className="h-4 w-4" />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <Link href="/signin" className="inline-flex shrink-0 whitespace-nowrap rounded-lg px-1.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#174b3b] sm:px-3 sm:text-sm">Sign in</Link>
+            <Link href="/signup" className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#174b3b] px-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#103b2e] sm:gap-2 sm:px-4 sm:text-sm">
+              <span>Get started</span><span className="hidden sm:inline"> for free</span> <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
             <details className="relative lg:hidden">
               <summary aria-label="Open navigation menu" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-[#e1e9e4] bg-white text-slate-700 transition hover:border-[#b9d1c1] hover:bg-[#f5f9f6]">
