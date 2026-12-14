@@ -1575,13 +1575,13 @@ export default function Dashboard() {
       }
 
       invalidateWorkspaceCache(workspace.id, 'requirements');
-      await loadWorkspaceData(workspace.id, ['requirements']);
       cancelEditRequirement();
       toast.success(
         isCreating
           ? 'Requirement created successfully.'
           : 'Requirement updated successfully.'
       );
+      void loadWorkspaceData(workspace.id, ['requirements']);
     } catch (error: any) {
       console.error('Requirement save error:', error);
       toast.error(error.message || 'Could not save requirement.');
@@ -2926,14 +2926,11 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <p className="text-sm text-slate-500">
-                  Showing {filteredRequirements.length} of {requirements.length} obligations
-                </p>
                 <button
                   type="button"
                   onClick={startCreateRequirement}
                   disabled={savingRequirement}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 sm:w-[200px]"
                 >
                   <Plus className="h-4 w-4" />
                   Create Requirement
@@ -3062,7 +3059,8 @@ export default function Dashboard() {
             </div>
 
             {(editingRequirementId || creatingRequirement) && (
-              <div className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6">
+                <div role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-blue-200 bg-white p-5 shadow-2xl sm:p-6">
                 <div className="mb-5">
                   <h3 className="text-base font-semibold text-slate-900">
                     {creatingRequirement ? 'Create requirement' : 'Edit requirement'}
@@ -3202,6 +3200,7 @@ export default function Dashboard() {
                         ? 'Create Requirement'
                         : 'Save Changes'}
                   </button>
+                </div>
                 </div>
               </div>
             )}
@@ -3662,7 +3661,7 @@ export default function Dashboard() {
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Licences &amp; Renewals</h2>
                 <p className="mt-1 text-sm text-slate-500">Track expiry dates, renewal responsibilities and supporting documents for licences, permits, insurance and certifications.</p>
               </div>
-              <button type="button" onClick={() => { resetRenewalForm(); setShowRenewalForm(true); }} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus className="h-4 w-4" /> Register manually</button>
+              <button type="button" onClick={() => { resetRenewalForm(); setShowRenewalForm(true); }} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 sm:w-[200px]"><Plus className="h-4 w-4" /> Register manually</button>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -3681,7 +3680,8 @@ export default function Dashboard() {
             </div>
 
             {showRenewalForm && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6">
+                <div role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
                 <div className="mb-5 flex items-start justify-between">
                   <div><h3 className="text-lg font-semibold text-slate-900">{editingRenewalId ? 'Edit renewal record' : 'Add a licence or renewal'}</h3><p className="mt-1 text-sm text-slate-500">Enter the document details and its validity period.</p></div>
                   <button type="button" onClick={() => { setShowRenewalForm(false); resetRenewalForm(); }} aria-label="Close form" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="h-5 w-5" /></button>
@@ -3700,6 +3700,7 @@ export default function Dashboard() {
                 <div className="mt-6 flex justify-end gap-3">
                   <button type="button" onClick={() => { setShowRenewalForm(false); resetRenewalForm(); }} disabled={savingRenewal} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">Cancel</button>
                   <button type="button" onClick={() => void saveRenewal()} disabled={savingRenewal} className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{savingRenewal ? 'Saving...' : editingRenewalId ? 'Save changes' : 'Create record'}</button>
+                </div>
                 </div>
               </div>
             )}
@@ -3771,7 +3772,7 @@ export default function Dashboard() {
                     setShowActionForm(true);
                   }
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:w-[200px]"
               >
                 <Plus size={17} />
                 {showActionForm ? 'Close form' : 'New Action'}
@@ -3834,7 +3835,8 @@ export default function Dashboard() {
             )}
 
             {showActionForm && (
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6">
+                <div role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
                 <div className="border-b border-slate-200 bg-slate-50/70 px-5 py-4">
                   <h3 className="font-semibold text-slate-900">{editingActionId ? "Edit compliance action" : "Create compliance action"}</h3>
                   <p className="mt-1 text-sm text-slate-500">
@@ -3938,6 +3940,7 @@ export default function Dashboard() {
                       {savingAction ? 'Saving...' : editingActionId ? 'Save Changes' : 'Create Action'}
                     </button>
                   </div>
+                </div>
                 </div>
               </div>
             )}

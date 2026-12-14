@@ -83,6 +83,7 @@ export function UploadEvidenceModal({
   const [evidenceId, setEvidenceId] = useState('');
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
   const [proposals, setProposals] = useState<ReviewRequirement[]>([]);
+  const [expandedProposalIndex, setExpandedProposalIndex] = useState<number | null>(0);
   const [savingIndex, setSavingIndex] = useState<number | null>(null);
   const [savedCount, setSavedCount] = useState(0);
   const [manualReview, setManualReview] = useState(false);
@@ -102,6 +103,7 @@ export function UploadEvidenceModal({
     setEvidenceId('');
     setSelectedReqId('');
     setProposals([]);
+    setExpandedProposalIndex(0);
     setSavedCount(0);
     setManualReview(false);
 
@@ -359,6 +361,7 @@ export function UploadEvidenceModal({
           : ''
       });
       setProposals(reviewedProposals);
+      setExpandedProposalIndex(0);
       setManualReview(needsManualReview);
       setSavedCount(0);
       setStep('review');
@@ -686,23 +689,37 @@ export function UploadEvidenceModal({
                       key={index}
                       className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4"
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <h5 className="font-semibold text-sm text-slate-900 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
-                          Requirement {index + 1}
-                        </h5>
-
-                        {proposal.saved ? (
-                          <span className="text-xs text-emerald-700 flex items-center gap-1">
-                            <CheckCircle2 className="w-4 h-4" />
-                            Saved
-                          </span>
-                        ) : (
-                          <span className="text-xs text-amber-700">
-                            Awaiting review
-                          </span>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedProposalIndex(
+                          expandedProposalIndex === index ? null : index
                         )}
-                      </div>
+                        aria-expanded={expandedProposalIndex === index}
+                        className="w-full flex items-center justify-between gap-3 text-left"
+                      >
+                        <span className="font-semibold text-sm text-slate-900">
+                          Requirement {index + 1}
+                        </span>
 
+                        <span className="flex items-center gap-3">
+                          {proposal.saved ? (
+                            <span className="text-xs text-emerald-700 flex items-center gap-1">
+                              <CheckCircle2 className="w-4 h-4" />
+                              Saved
+                            </span>
+                          ) : (
+                            <span className="text-xs text-amber-700">
+                              Awaiting review
+                            </span>
+                          )}
+                          <span className="text-slate-500 text-xs">
+                            {expandedProposalIndex === index ? '−' : '+'}
+                          </span>
+                        </span>
+                      </button>
+
+                      {expandedProposalIndex === index && (
+                      <>
                       <fieldset disabled={proposal.saved || savingIndex === index} className="space-y-4">
 
                         <div>
@@ -866,6 +883,8 @@ export function UploadEvidenceModal({
                             ? 'Saving...'
                             : 'Confirm & Save Requirement'}
                         </button>
+                      )}
+                      </>
                       )}
                     </div>
                   ))}
