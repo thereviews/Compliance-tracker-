@@ -201,8 +201,8 @@ function DashboardPreview() {
           </div>
         </div>
 
-        <div className="grid grid-cols-[92px_minmax(0,1fr)] sm:grid-cols-[154px_minmax(0,1fr)]">
-          <aside className="home-dashboard-sidebar border-r border-[#edf1ee] bg-[#fafcfb] px-1 py-2 sm:px-3 sm:py-4">
+        <div className="grid grid-cols-1 sm:grid-cols-[154px_minmax(0,1fr)]">
+          <aside className="home-dashboard-sidebar hidden border-r border-[#edf1ee] bg-[#fafcfb] px-1 py-2 sm:block sm:px-3 sm:py-4">
             <p className="mb-2 px-2 text-[7px] font-bold uppercase tracking-[.14em] text-slate-400 sm:text-[8px]">Current workspace</p>
             <div className="mb-5 rounded-lg border border-[#e8eeea] bg-white px-2 py-2">
               <p className="text-[9px] font-semibold text-[#34483d] sm:text-[10px]">My Workspace</p>
