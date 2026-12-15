@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
-  ArrowUpRight,
   ShieldCheck,
   Menu,
   ClipboardList,
@@ -18,6 +17,7 @@ import {
   FileText,
   ChevronRight,
   Check,
+  X,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -133,11 +133,11 @@ const features = [
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="ComplianceTracker home">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#123c32] text-white shadow-sm">
+    <Link href="/" className="group flex items-center gap-2.5" aria-label="ComplianceTracker home">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123c32] text-white shadow-sm transition-transform group-hover:scale-105">
         <ShieldCheck className="h-5 w-5" />
       </span>
-      <span className="text-[18px] font-bold tracking-tight text-[#172b25]">
+      <span className="text-[18px] font-bold tracking-tight text-[#123c32]">
         Compliance<span className="text-[#258568]">Tracker</span>
       </span>
     </Link>
@@ -146,25 +146,22 @@ function Brand() {
 
 function DashboardPreview() {
   const metrics = [
-    { label: 'Total obligations', value: '30', note: 'Tracked in your register', icon: ClipboardList, tone: 'slate' },
-    { label: 'Compliance rate', value: '23%', note: '7 of 30 obligations compliant', icon: ShieldCheck, tone: 'blue' },
-    { label: 'Open actions', value: '10', note: '9 overdue', icon: ListChecks, tone: 'amber' },
-    { label: 'Evidence coverage', value: '83%', note: '25 obligations with linked evidence', icon: FileCheck2, tone: 'green' },
+    { label: 'Total obligations', value: '30', note: 'Tracked in register', icon: ClipboardList, tone: 'slate' },
+    { label: 'Compliance rate', value: '92%', note: '28 of 30 compliant', icon: ShieldCheck, tone: 'green' },
+    { label: 'Open actions', value: '2', note: '0 overdue · on track', icon: ListChecks, tone: 'blue' },
+    { label: 'Evidence coverage', value: '96%', note: '29 with linked files', icon: FileCheck2, tone: 'emerald' },
   ];
 
   const statuses = [
-    { label: 'Compliant', value: 7, color: '#15966b' },
-    { label: 'In progress', value: 10, color: '#3478e5' },
-    { label: 'Under review', value: 5, color: '#d97706' },
-    { label: 'Non-compliant', value: 8, color: '#dc4545' },
+    { label: 'Compliant', value: 28, color: '#15966b' },
+    { label: 'In progress', value: 1, color: '#3478e5' },
+    { label: 'Under review', value: 1, color: '#d97706' },
   ];
 
   const attention = [
-    { label: 'Overdue requirements', detail: 'Past deadline and not compliant', value: '20', tone: 'red', icon: CalendarDays },
-    { label: 'Missing evidence', detail: 'Requirements without linked documents', value: '5', tone: 'amber', icon: FileText },
-    { label: 'Overdue actions', detail: 'Open actions past their due date', value: '9', tone: 'red', icon: ListChecks },
-    { label: 'Expiring licences & renewals', detail: 'Due within the next 30 days', value: '0', tone: 'amber', icon: Clock3 },
-    { label: 'Expired licences & renewals', detail: 'Past their expiry date', value: '4', tone: 'red', icon: CircleAlert },
+    { label: 'Upcoming review', detail: 'Information security policy · Due in 12 days', value: '1', tone: 'amber', icon: CalendarDays },
+    { label: 'Evidence requested', detail: 'Annual supplier check · Assigned to Sarah M.', value: '1', tone: 'blue', icon: FileText },
+    { label: 'Renewals due soon', detail: 'Public liability insurance · Next month', value: '1', tone: 'amber', icon: Clock3 },
   ];
 
   const navigation = [
@@ -179,240 +176,213 @@ function DashboardPreview() {
   ];
 
   return (
-    <div className="home-dashboard-preview relative mx-auto w-full max-w-[760px]">
-      <div className="home-dashboard-glow pointer-events-none absolute -inset-8 rounded-[36px]" />
+    <div className="relative mx-auto w-full max-w-[740px]">
+      {/* Ambient glow behind dashboard */}
+      <div className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] bg-gradient-to-tr from-[#d7ece0]/80 via-[#e8f4ee]/60 to-transparent blur-2xl" />
 
-      <div className="home-dashboard-shell relative overflow-hidden rounded-[22px] border border-[#dfe8e2] bg-white">
-        <div className="flex h-12 items-center justify-between border-b border-[#edf1ee] bg-white px-3.5 sm:h-[54px] sm:px-5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#123c32] text-white shadow-sm">
-              <ShieldCheck className="h-4 w-4" />
+      <div className="overflow-hidden rounded-2xl border border-[#d5e3da] bg-white shadow-[0_24px_70px_-20px_rgba(18,60,50,0.18)]">
+        {/* Top bar */}
+        <div className="flex h-12 items-center justify-between border-b border-[#ebf0ed] bg-white px-4 sm:px-5">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+            <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+            <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+            <span className="ml-2 hidden rounded-md bg-[#f4f8f5] px-2.5 py-1 text-[10px] font-medium text-slate-500 sm:inline-block">
+              app.compliancetracker-app.com
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-[10px] font-bold tracking-tight text-[#20352d] sm:text-xs">ComplianceTracker</p>
-              <p className="text-[8px] text-slate-400 sm:text-[9px]">Compliance workspace</p>
-            </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden rounded-full border border-[#e3eee6] bg-[#f3f8f4] px-2.5 py-1 text-[9px] font-semibold text-[#397653] sm:inline-flex">
-              Workspace overview
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6eadf] bg-[#f0f9f4] px-2.5 py-0.5 text-[10px] font-semibold text-[#1c6b4d]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1c6b4d]" />
+              Audit ready
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#edf2ee] text-[9px] font-bold text-[#456457]">GO</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-[154px_minmax(0,1fr)]">
-          <aside className="home-dashboard-sidebar hidden border-r border-[#edf1ee] bg-[#fafcfb] px-1 py-2 sm:block sm:px-3 sm:py-4">
-            <p className="mb-2 px-2 text-[7px] font-bold uppercase tracking-[.14em] text-slate-400 sm:text-[8px]">Current workspace</p>
-            <div className="mb-5 rounded-lg border border-[#e8eeea] bg-white px-2 py-2">
-              <p className="text-[9px] font-semibold text-[#34483d] sm:text-[10px]">My Workspace</p>
-              <p className="mt-1 text-[8px] text-slate-400">Workspace owner</p>
+        <div className="grid grid-cols-1 sm:grid-cols-[164px_minmax(0,1fr)]">
+          {/* Sidebar */}
+          <aside className="hidden border-r border-[#ebf0ed] bg-[#fafcfb] p-3.5 sm:block">
+            <div className="mb-4 rounded-xl border border-[#e5ede8] bg-white p-2.5 shadow-2xs">
+              <p className="text-[10px] font-bold text-[#19372b]">Acme Operations Ltd</p>
+              <p className="mt-0.5 text-[9px] text-slate-400">Workspace · 4 members</p>
             </div>
-            <p className="mb-2 px-2 text-[7px] font-bold uppercase tracking-[.14em] text-slate-400 sm:text-[8px]">Workspace</p>
+            <p className="mb-2 px-2 text-[8px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              Menu
+            </p>
             <nav aria-label="Illustrative dashboard navigation" className="space-y-1">
               {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.label}
-                    className={`flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-1.5 text-[7px] font-medium sm:gap-2 sm:px-2 sm:py-2.5 sm:text-[9px] ${
+                    className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-[10px] font-medium ${
                       item.active
-                        ? 'border border-[#e1ebf8] bg-[#edf4fc] text-[#285a9d]'
-                        : 'text-slate-500'
+                        ? 'bg-[#123c32] text-white shadow-xs'
+                        : 'text-slate-600'
                     }`}
                   >
-                    <Icon className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </div>
                 );
               })}
             </nav>
-            <div className="mt-5 border-t border-[#e9efeb] pt-3">
-              <p className="flex items-center gap-2 px-2 text-[8px] text-slate-400">
-                <LockKeyhole className="h-3 w-3" /> Account settings
+            <div className="mt-6 border-t border-[#e9efeb] pt-3">
+              <p className="flex items-center gap-2 px-2 text-[9px] text-slate-400">
+                <LockKeyhole className="h-3 w-3" /> Role-based access
               </p>
             </div>
           </aside>
 
-          <div className="home-dashboard-content min-w-0 bg-[#f8fafc] p-1.5 sm:p-4">
-            <div className="mb-3 flex items-end justify-between gap-2 sm:mb-4">
-              <div className="min-w-0">
-                <p className="text-[8px] font-semibold text-[#397653] sm:text-[9px]">WORKSPACE OVERVIEW</p>
-                <h2 className="mt-1 text-[14px] font-bold tracking-tight text-[#172b25] sm:text-lg">Compliance dashboard</h2>
-                <p className="mt-0.5 text-[8px] text-slate-500 sm:text-[9px]">Monitor obligations, evidence and outstanding work.</p>
+          {/* Main Dashboard Area */}
+          <div className="min-w-0 bg-[#f8faf9] p-4 sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[9px] font-bold uppercase tracking-wider text-[#258568]">
+                  Workspace Overview
+                </p>
+                <h2 className="mt-0.5 text-base font-bold tracking-tight text-[#123c32] sm:text-lg">
+                  Compliance dashboard
+                </h2>
               </div>
-              <span className="hidden shrink-0 rounded-lg bg-[#174b3b] px-2.5 py-2 text-[8px] font-semibold text-white sm:inline-flex sm:text-[9px]">
-                + Upload
+              <span className="rounded-lg bg-[#123c32] px-3 py-1.5 text-[10px] font-semibold text-white shadow-xs">
+                + Add requirement
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+            {/* KPI Cards */}
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {metrics.map((item) => {
                 const Icon = item.icon;
                 const tone = {
-                  slate: 'text-[#253c32] bg-[#eff3f0]',
-                  blue: 'text-[#2865c7] bg-[#edf3ff]',
-                  amber: 'text-[#b7791f] bg-[#fff7e8]',
-                  green: 'text-[#16815e] bg-[#eaf7f0]',
+                  slate: 'text-[#123c32] bg-[#edf2ef]',
+                  green: 'text-[#15803d] bg-[#dcfce7]',
+                  blue: 'text-[#1d4ed8] bg-[#dbeafe]',
+                  emerald: 'text-[#0f766e] bg-[#ccfbf1]',
                 }[item.tone];
                 return (
-                  <div key={item.label} className="home-dashboard-kpi min-w-0 rounded-lg border border-[#e7edf0] bg-white p-1.5 sm:rounded-xl sm:p-3">
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-[#e4ece7] bg-white p-3 shadow-2xs"
+                  >
                     <div className="flex items-center justify-between gap-1">
-                      <p className="break-words text-[7px] font-medium leading-tight text-slate-500 sm:text-[9px]">{item.label}</p>
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md sm:h-6 sm:w-6 sm:rounded-lg ${tone}`}>
-                        <Icon className="h-3 w-3" />
+                      <p className="truncate text-[9px] font-medium text-slate-500">{item.label}</p>
+                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+                        <Icon className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                    <p className="mt-1 text-[16px] font-bold leading-none tracking-tight text-[#172b25] sm:mt-2 sm:text-[23px]">{item.value}</p>
-                    <p className="mt-1 break-words text-[6px] leading-tight text-slate-400 sm:mt-1.5 sm:text-[8px]">{item.note}</p>
-                    {item.label === 'Compliance rate' && (
-                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full w-[23%] rounded-full bg-[#3478e5]" />
-                      </div>
-                    )}
-                    {item.label === 'Evidence coverage' && (
-                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full w-[83%] rounded-full bg-[#15966b]" />
-                      </div>
-                    )}
+                    <p className="mt-2 text-xl font-bold tracking-tight text-[#123c32] sm:text-2xl">
+                      {item.value}
+                    </p>
+                    <p className="mt-1 truncate text-[8px] text-slate-400">{item.note}</p>
                   </div>
                 );
               })}
             </div>
 
-            <div className="mt-2.5 grid gap-2.5 sm:mt-3 sm:grid-cols-2">
-              <section className="home-dashboard-panel min-w-0 rounded-lg border border-[#e7edf0] bg-white p-1.5 sm:rounded-xl sm:p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-[9px] font-bold text-[#263b30] sm:text-[10px]">Compliance status</h3>
-                    <p className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">Current distribution of obligations</p>
-                  </div>
-                  <span className="text-[8px] font-semibold text-[#3266ad]">Full register ↗</span>
+            {/* Middle Panels */}
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {/* Compliance Status Donut */}
+              <section className="rounded-xl border border-[#e4ece7] bg-white p-3.5 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[11px] font-bold text-[#19372b]">Compliance status</h3>
+                  <span className="text-[9px] font-semibold text-[#258568]">30 total</span>
                 </div>
-                <div className="mt-3 flex items-center gap-3 sm:mt-4 sm:gap-4">
+                <div className="mt-3.5 flex items-center gap-4">
                   <div
-                    className="home-dashboard-donut flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full sm:h-[92px] sm:w-[92px]"
-                    style={{ background: 'conic-gradient(#15966b 0% 23.33%, #3478e5 23.33% 56.66%, #d97706 56.66% 73.33%, #dc4545 73.33% 100%)' }}
+                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      background:
+                        'conic-gradient(#15966b 0% 92%, #3478e5 92% 96%, #d97706 96% 100%)',
+                    }}
                     role="img"
-                    aria-label="Compliance status: 7 compliant, 10 in progress, 5 under review, 8 non-compliant"
+                    aria-label="Compliance status: 92% compliant"
                   >
-                    <div className="flex h-[42px] w-[42px] flex-col items-center justify-center rounded-full bg-white sm:h-[70px] sm:w-[70px]">
-                      <span className="text-[12px] font-bold leading-none text-[#172b25] sm:text-lg">23%</span>
-                      <span className="mt-0.5 text-[6px] leading-tight text-slate-400 sm:mt-1 sm:text-[7px]">Compliant</span>
+                    <div className="flex h-14 w-14 flex-col items-center justify-center rounded-full bg-white">
+                      <span className="text-sm font-bold text-[#123c32]">92%</span>
+                      <span className="text-[7px] text-slate-400">Ready</span>
                     </div>
                   </div>
-                  <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+                  <div className="min-w-0 flex-1 space-y-2">
                     {statuses.map((status) => (
-                      <div key={status.label} className="min-w-0">
-                        <div className="flex items-center justify-between gap-1 text-[6px] leading-tight sm:text-[8px]">
-                          <span className="flex min-w-0 items-center gap-1 text-slate-500 sm:gap-1.5">
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: status.color }} />
-                            <span className="truncate">{status.label}</span>
+                      <div key={status.label}>
+                        <div className="flex items-center justify-between text-[9px]">
+                          <span className="flex items-center gap-1.5 text-slate-600">
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: status.color }}
+                            />
+                            {status.label}
                           </span>
-                          <strong className="text-slate-700">{status.value}</strong>
+                          <strong className="text-slate-800">{status.value}</strong>
                         </div>
                         <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
-                          <div className="h-full rounded-full" style={{ width: `${(status.value / 30) * 100}%`, backgroundColor: status.color }} />
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${(status.value / 30) * 100}%`,
+                              backgroundColor: status.color,
+                            }}
+                          />
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#edf1f3] pt-2.5">
-                  <div className="rounded-lg bg-[#f7f9fb] p-2">
-                    <p className="text-[7px] text-slate-400">Requirements with evidence</p>
-                    <p className="mt-0.5 text-[12px] font-bold text-[#263b30]">25</p>
-                  </div>
-                  <div className="rounded-lg bg-[#f7f9fb] p-2">
-                    <p className="text-[7px] text-slate-400">Missing evidence</p>
-                    <p className="mt-0.5 text-[12px] font-bold text-[#263b30]">5</p>
-                  </div>
-                </div>
               </section>
 
-              <section className="home-dashboard-panel min-w-0 rounded-lg border border-[#e7edf0] bg-white p-1.5 sm:rounded-xl sm:p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-[9px] font-bold text-[#263b30] sm:text-[10px]">Attention required</h3>
-                    <p className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">Items that may need your attention</p>
-                  </div>
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#fff7e8] text-[#b7791f]">
-                    <CircleAlert className="h-3 w-3" />
+              {/* Upcoming & Attention */}
+              <section className="rounded-xl border border-[#e4ece7] bg-white p-3.5 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[11px] font-bold text-[#19372b]">Upcoming items</h3>
+                  <span className="rounded-md bg-[#f0f9f4] px-2 py-0.5 text-[8px] font-semibold text-[#1c6b4d]">
+                    0 overdue
                   </span>
                 </div>
-                <div className="mt-2.5 space-y-1.5">
+                <div className="mt-3 space-y-2">
                   {attention.map((item) => {
                     const Icon = item.icon;
-                    const isRed = item.tone === 'red';
                     return (
-                      <div key={item.label} className="flex min-w-0 items-center gap-1 rounded-md border border-[#f0f2f3] px-1 py-1 sm:gap-2 sm:rounded-lg sm:px-2 sm:py-1.5">
-                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md sm:h-6 sm:w-6 ${isRed ? 'bg-[#fff0f0] text-[#c34b4b]' : 'bg-[#fff7e8] text-[#b7791f]'}`}>
-                          <Icon className="h-3 w-3" />
+                      <div
+                        key={item.label}
+                        className="flex items-center gap-2.5 rounded-lg border border-[#f0f4f1] bg-[#fbfdfb] p-2"
+                      >
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#eef6f1] text-[#258568]">
+                          <Icon className="h-3.5 w-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="break-words text-[6px] font-semibold leading-tight text-[#34483d] sm:text-[8px]">{item.label}</p>
-                          <p className="break-words text-[5px] leading-tight text-slate-400 sm:text-[7px]">{item.detail}</p>
+                          <p className="truncate text-[9px] font-semibold text-[#19372b]">
+                            {item.label}
+                          </p>
+                          <p className="truncate text-[8px] text-slate-400">{item.detail}</p>
                         </div>
-                        <strong className={`shrink-0 text-[10px] ${isRed ? 'text-[#b83e45]' : 'text-[#a66b1d]'}`}>{item.value}</strong>
                       </div>
                     );
                   })}
                 </div>
-                <div className="mt-2 rounded-lg bg-[#f6f8fa] p-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[7px] font-semibold text-slate-600">Open actions</span>
-                    <strong className="text-[8px] text-[#263b30]">10</strong>
-                  </div>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-200">
-                    <div className="h-full w-[91%] rounded-full bg-[#3478e5]" />
-                  </div>
-                  <p className="mt-1 text-[6px] text-slate-400">1 completed out of 11 total actions</p>
-                </div>
               </section>
             </div>
-
-            <section className="home-dashboard-panel mt-2.5 overflow-hidden rounded-xl border border-[#e7edf0] bg-white sm:mt-3">
-              <div className="flex items-center justify-between gap-2 px-2.5 py-2.5 sm:px-3 sm:py-3">
-                <div>
-                  <h3 className="text-[9px] font-bold text-[#263b30] sm:text-[10px]">Deadline overview</h3>
-                  <p className="mt-0.5 text-[7px] text-slate-400 sm:text-[8px]">Overdue and upcoming requirements and actions</p>
-                </div>
-                <div className="flex shrink-0 gap-1">
-                  <span className="rounded-md bg-[#fff0f0] px-1.5 py-1 text-[7px] font-semibold text-[#b83e45]">29 overdue</span>
-                  <span className="rounded-md bg-[#edf4ff] px-1.5 py-1 text-[7px] font-semibold text-[#3266ad]">0 upcoming</span>
-                </div>
-              </div>
-              <div className="grid grid-cols-[minmax(0,1.3fr)_0.5fr_0.8fr] gap-2 border-y border-[#edf1f3] bg-[#f8fafb] px-2.5 py-1.5 text-[6px] font-bold uppercase tracking-wide text-slate-400 sm:px-3 sm:text-[7px]">
-                <span>Item</span><span>Type</span><span>Due date</span>
-              </div>
-              {[
-                ['Update compliance records', 'Action', 'Nov 9, 2026'],
-                ['Obtain written pre-approval', 'Requirement', 'Nov 10, 2026'],
-              ].map((row) => (
-                <div key={row[0]} className="grid grid-cols-[minmax(0,1.3fr)_0.5fr_0.8fr] gap-2 border-b border-[#f0f2f3] px-2.5 py-2 text-[7px] sm:px-3 sm:text-[8px]">
-                  <span className="truncate font-semibold text-[#34483d]">{row[0]}</span>
-                  <span className="truncate text-slate-500">{row[1]}</span>
-                  <span className="truncate font-semibold text-[#b34a4a]">{row[2]} · Overdue</span>
-                </div>
-              ))}
-            </section>
-            <p className="mt-2 text-center text-[7px] text-slate-400">Illustrative dashboard preview</p>
           </div>
         </div>
       </div>
 
-      <div className="home-dashboard-float absolute -bottom-4 -left-3 hidden items-center gap-2.5 rounded-xl border border-[#e3ebe5] bg-white p-3 sm:flex lg:-left-6">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eaf6ef] text-[#23845e]">
-          <CheckCircle2 className="h-4 w-4" />
+      {/* Desktop caption + Mobile post-preview CTA */}
+      <div className="mt-2 flex flex-col items-center gap-3 sm:mt-2 sm:flex-row sm:justify-between">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dfe9e3] bg-white px-3 py-1 text-[11px] font-medium text-[#2c4a3e] shadow-2xs sm:ml-auto">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#258568]" />
+          Illustrative workspace preview
         </span>
-        <div>
-          <p className="text-[10px] font-bold text-[#263b30]">Your compliance, in view</p>
-          <p className="text-[8px] text-slate-500">One organised workspace</p>
-        </div>
+        <Link
+          href="/signup"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#123c32] px-6 text-xs font-semibold text-white shadow-md shadow-[#123c32]/15 transition hover:bg-[#0d2d25] sm:w-auto lg:hidden"
+        >
+          Try this workspace for free <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
     </div>
   );
 }
+
 function RegisterPreview() {
   const rows = [
     ['Review access permissions', 'IT security', 'Alex Morgan', '15 Dec 2026', '2 files', 'In progress', 'bg-blue-50 text-blue-700'],
@@ -421,75 +391,71 @@ function RegisterPreview() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#e3ebe4] bg-white shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)]">
-      <div className="flex items-center justify-between border-b border-[#edf1ed] px-4 py-4">
+    <div className="overflow-hidden rounded-2xl border border-[#dce6df] bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#edf1ed] px-4 py-3.5">
         <div>
-          <p className="text-xs font-bold text-[#263d30]">Compliance register</p>
-          <p className="mt-1 text-[10px] text-slate-400">Requirements and responsibilities</p>
+          <p className="text-xs font-bold text-[#19372b]">Compliance register</p>
+          <p className="mt-0.5 text-[10px] text-slate-400">Requirements and responsibilities</p>
         </div>
-        <span className="rounded-lg bg-[#174b3b] px-3 py-2 text-[10px] font-semibold text-white">+ Add</span>
+        <span className="rounded-lg bg-[#123c32] px-3 py-1.5 text-[10px] font-semibold text-white">+ Add</span>
       </div>
-      <div className="grid grid-cols-[1fr_auto] gap-3 bg-[#f8faf8] px-4 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-400">
-        <span>Requirement details</span><span>Status</span>
+      <div className="grid grid-cols-[1fr_auto] gap-3 bg-[#f8faf8] px-4 py-2.5 text-[9px] font-semibold uppercase tracking-wide text-slate-400">
+        <span>Requirement details</span>
+        <span>Status</span>
       </div>
       {rows.map(([name, area, owner, review, evidence, status, style]) => (
-        <div key={name} className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-[#edf1ed] px-4 py-4">
+        <div key={name} className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-[#edf1ed] px-4 py-3.5">
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold text-[#34483d]">{name}</p>
-            <p className="mt-1 truncate text-[9px] text-slate-400">{area} · {owner}</p>
-            <p className="mt-1 text-[9px] text-slate-400">Review {review} · {evidence}</p>
+            <p className="truncate text-[11px] font-semibold text-[#19372b]">{name}</p>
+            <p className="mt-0.5 truncate text-[9px] text-slate-400">
+              {area} · {owner} · Review {review} ({evidence})
+            </p>
           </div>
-          <span className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[9px] font-semibold ${style}`}>{status}</span>
+          <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-semibold ${style}`}>
+            {status}
+          </span>
         </div>
       ))}
-      <div className="border-t border-[#edf1ed] bg-[#fbfcfb] px-4 py-3 text-[9px] text-slate-400">
-        Illustrative register entries
-      </div>
     </div>
   );
 }
 
 function EvidencePreview() {
   const files = [
-    ['Information security policy.pdf', 'PDF document', 'Information security policy', '12 Nov 2026'],
-    ['Staff training record.pdf', 'PDF document', 'Staff training requirements', '10 Nov 2026'],
-    ['Supplier assessment.pdf', 'PDF document', 'Supplier review', '06 Nov 2026'],
+    ['Information security policy.pdf', 'Linked to Information security policy', '12 Nov 2026'],
+    ['Staff training record.pdf', 'Linked to Staff training requirements', '10 Nov 2026'],
+    ['Supplier assessment.pdf', 'Linked to Supplier review', '06 Nov 2026'],
   ];
 
   return (
-    <div className="rounded-2xl border border-[#e3ebe4] bg-white p-4 shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)] sm:p-5">
+    <div className="rounded-2xl border border-[#dce6df] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold text-[#263d30]">Documents &amp; evidence</p>
-          <p className="mt-1 text-[10px] text-slate-400">Supporting files in one place</p>
+          <p className="text-xs font-bold text-[#19372b]">Documents &amp; evidence</p>
+          <p className="mt-0.5 text-[10px] text-slate-400">Supporting files linked to requirements</p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edf6ef] text-[#258568]">
           <FileCheck2 className="h-4 w-4" />
         </span>
       </div>
-      <div className="mt-5 space-y-3">
-        {files.map(([name, type, requirement, date]) => (
+      <div className="mt-4 space-y-2.5">
+        {files.map(([name, requirement, date]) => (
           <div key={name} className="flex items-center gap-3 rounded-xl border border-[#edf1ed] p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f1f7f2] text-[#398263]">
-              <FileText className="h-5 w-5" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f1f7f2] text-[#258568]">
+              <FileText className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[10px] font-semibold text-[#34483d] sm:text-[11px]">{name}</p>
-              <p className="mt-1 truncate text-[9px] text-slate-400">{type} · Linked to {requirement}</p>
-              <p className="mt-1 text-[9px] text-slate-400">Uploaded {date}</p>
+              <p className="truncate text-[11px] font-semibold text-[#19372b]">{name}</p>
+              <p className="mt-0.5 truncate text-[9px] text-slate-400">
+                {requirement} · {date}
+              </p>
             </div>
-            <span className="hidden rounded-full bg-[#edf7f1] px-2.5 py-1.5 text-[9px] font-semibold text-[#398263] sm:inline-flex">
+            <span className="rounded-full bg-[#edf7f1] px-2.5 py-1 text-[9px] font-semibold text-[#258568]">
               Linked
             </span>
           </div>
         ))}
       </div>
-      <div className="mt-4 rounded-xl border border-dashed border-[#bfd5c5] bg-[#f8fbf8] px-4 py-4 text-center">
-        <FileCheck2 className="mx-auto h-5 w-5 text-[#6c9d80]" />
-        <p className="mt-2 text-[10px] font-semibold text-[#34483d]">Upload supporting evidence</p>
-        <p className="mt-1 text-[9px] text-slate-400">Connect documents to relevant records</p>
-      </div>
-      <p className="mt-3 text-center text-[9px] text-slate-400">Illustrative evidence list</p>
     </div>
   );
 }
@@ -502,34 +468,36 @@ function ActionsPreview() {
   ];
 
   return (
-    <div className="rounded-2xl border border-[#e3ebe4] bg-white p-4 shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)] sm:p-5">
+    <div className="rounded-2xl border border-[#dce6df] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold text-[#263d30]">Corrective actions</p>
-          <p className="mt-1 text-[10px] text-slate-400">Follow-up work and ownership</p>
+          <p className="text-xs font-bold text-[#19372b]">Corrective actions</p>
+          <p className="mt-0.5 text-[10px] text-slate-400">Follow-up tasks and ownership</p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edf6ef] text-[#258568]">
           <ListChecks className="h-4 w-4" />
         </span>
       </div>
-      <div className="mt-5 space-y-3">
+      <div className="mt-4 space-y-2.5">
         {tasks.map(([task, owner, due, status, style], index) => (
-          <div key={task} className="flex items-start gap-3 rounded-xl border border-[#edf1ed] p-3">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#f1f7f2] text-[10px] font-bold text-[#398263]">
-              0{index + 1}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-semibold leading-5 text-[#34483d] sm:text-[11px]">{task}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${style}`}>{status}</span>
-                <span className="text-[9px] text-slate-500">{owner}</span>
-                <span className="text-[9px] text-slate-400">Due {due}</span>
+          <div key={task} className="flex items-center justify-between gap-3 rounded-xl border border-[#edf1ed] p-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#f1f7f2] text-[10px] font-bold text-[#258568]">
+                0{index + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-semibold text-[#19372b]">{task}</p>
+                <p className="mt-0.5 text-[9px] text-slate-400">
+                  {owner} · Due {due}
+                </p>
               </div>
             </div>
+            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${style}`}>
+              {status}
+            </span>
           </div>
         ))}
       </div>
-      <p className="mt-3 text-center text-[9px] text-slate-400">Illustrative action list</p>
     </div>
   );
 }
@@ -542,113 +510,112 @@ function RenewalsPreview() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#e3ebe4] bg-white shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)]">
-      <div className="flex items-center justify-between border-b border-[#edf1ed] px-4 py-4">
+    <div className="overflow-hidden rounded-2xl border border-[#dce6df] bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-[#edf1ed] px-4 py-3.5">
         <div>
-          <p className="text-xs font-bold text-[#263d30]">Licences &amp; renewals</p>
-          <p className="mt-1 text-[10px] text-slate-400">Expiry dates and renewal records</p>
+          <p className="text-xs font-bold text-[#19372b]">Licences &amp; renewals</p>
+          <p className="mt-0.5 text-[10px] text-slate-400">Expiry dates and renewal records</p>
         </div>
-        <span className="rounded-lg bg-[#174b3b] px-3 py-2 text-[10px] font-semibold text-white">+ Add renewal</span>
-      </div>
-      <div className="grid grid-cols-[1fr_auto] gap-3 bg-[#f8faf8] px-4 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-400">
-        <span>Licence or certification</span><span>Expiry</span>
+        <span className="rounded-lg bg-[#123c32] px-3 py-1.5 text-[10px] font-semibold text-white">
+          + Add renewal
+        </span>
       </div>
       {renewals.map(([name, authority, expiry, status, style]) => (
-        <div key={name} className="flex items-center justify-between gap-3 border-t border-[#edf1ed] px-4 py-4">
+        <div key={name} className="flex items-center justify-between gap-3 border-t border-[#edf1ed] px-4 py-3.5">
           <div className="min-w-0">
-            <p className="truncate text-[10px] font-semibold text-[#34483d] sm:text-[11px]">{name}</p>
-            <p className="mt-1 truncate text-[9px] text-slate-400">{authority}</p>
-            <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold ${style}`}>{status}</span>
+            <p className="truncate text-[11px] font-semibold text-[#19372b]">{name}</p>
+            <p className="mt-0.5 text-[9px] text-slate-400">
+              {authority} · Expires {expiry}
+            </p>
           </div>
-          <span className="shrink-0 text-[9px] font-medium text-slate-600">{expiry}</span>
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[9px] font-semibold ${style}`}>
+            {status}
+          </span>
         </div>
       ))}
-      <div className="border-t border-[#edf1ed] bg-[#fbfcfb] px-4 py-3 text-[9px] text-slate-400">
-        Illustrative renewal records
-      </div>
     </div>
   );
 }
 
 function AuditLogPreview() {
   const events = [
-    ['Alex Morgan', 'Updated requirement status', 'Review access permissions', 'Today · 10:42 AM'],
-    ['Jamie Lee', 'Uploaded evidence', 'Staff training record.pdf', 'Today · 09:18 AM'],
-    ['Taylor Reed', 'Created corrective action', 'Review supplier evidence', 'Yesterday · 03:26 PM'],
+    ['Alex Morgan', 'Updated requirement status · Review access permissions', 'Today · 10:42 AM'],
+    ['Jamie Lee', 'Uploaded evidence · Staff training record.pdf', 'Today · 09:18 AM'],
+    ['Taylor Reed', 'Created corrective action · Review supplier evidence', 'Yesterday · 03:26 PM'],
   ];
 
   return (
-    <div className="rounded-2xl border border-[#e3ebe4] bg-white p-4 shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)] sm:p-5">
+    <div className="rounded-2xl border border-[#dce6df] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold text-[#263d30]">Audit logs</p>
-          <p className="mt-1 text-[10px] text-slate-400">Workspace activity and change history</p>
+          <p className="text-xs font-bold text-[#19372b]">Audit logs</p>
+          <p className="mt-0.5 text-[10px] text-slate-400">Workspace activity and change history</p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edf6ef] text-[#258568]">
           <Clock3 className="h-4 w-4" />
         </span>
       </div>
-      <div className="mt-5 space-y-4">
-        {events.map(([user, action, record, date]) => (
-          <div key={`${user}-${action}`} className="flex gap-3">
-            <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#edf6ef] text-[9px] font-bold text-[#398263]">
-              {user.split(' ').map(part => part[0]).join('')}
+      <div className="mt-4 space-y-3">
+        {events.map(([user, action, date]) => (
+          <div key={`${user}-${action}`} className="flex items-start gap-3 border-b border-[#f2f5f3] pb-3 last:border-none last:pb-0">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#edf6ef] text-[9px] font-bold text-[#258568]">
+              {user.split(' ').map((part) => part[0]).join('')}
             </span>
-            <div className="min-w-0 flex-1 border-b border-[#edf1ed] pb-4">
-              <p className="text-[10px] font-semibold text-[#34483d] sm:text-[11px]">{user}</p>
-              <p className="mt-1 text-[10px] text-slate-600">{action}</p>
-              <p className="mt-1 truncate text-[9px] text-slate-400">{record}</p>
-              <p className="mt-2 text-[9px] text-slate-400">{date}</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold text-[#19372b]">{user}</p>
+              <p className="truncate text-[10px] text-slate-600">{action}</p>
+              <p className="mt-0.5 text-[9px] text-slate-400">{date}</p>
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-center text-[9px] text-slate-400">Illustrative activity history</p>
     </div>
   );
 }
 
 function ReportsPreview() {
   return (
-    <div className="rounded-2xl border border-[#e3ebe4] bg-white p-4 shadow-[0_20px_60px_-35px_rgba(23,59,45,0.3)] sm:p-5">
+    <div className="rounded-2xl border border-[#dce6df] bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-bold text-[#263d30]">Compliance reports</p>
-          <p className="mt-1 text-[10px] text-slate-400">A clearer view of outstanding work</p>
+          <p className="text-xs font-bold text-[#19372b]">Compliance reports</p>
+          <p className="mt-0.5 text-[10px] text-slate-400">Clear summary of status and work</p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#edf6ef] text-[#258568]">
           <ChartNoAxesCombined className="h-4 w-4" />
         </span>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-[#f5f9f5] p-3">
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="rounded-xl bg-[#f5f9f6] p-3">
           <p className="text-[9px] font-medium text-slate-500">Requirements tracked</p>
-          <p className="mt-2 text-2xl font-bold text-[#284b3b]">24</p>
+          <p className="mt-1 text-2xl font-bold text-[#123c32]">24</p>
         </div>
-        <div className="rounded-xl bg-[#f5f9f5] p-3">
+        <div className="rounded-xl bg-[#f5f9f6] p-3">
           <p className="text-[9px] font-medium text-slate-500">Open actions</p>
-          <p className="mt-2 text-2xl font-bold text-amber-600">5</p>
+          <p className="mt-1 text-2xl font-bold text-[#258568]">2</p>
         </div>
       </div>
-      <div className="mt-4 rounded-xl border border-[#edf1ed] p-3">
-        <div className="flex items-center justify-between">
-          <p className="text-[10px] font-bold text-[#34483d]">Status overview</p>
-          <span className="text-[9px] text-slate-400">Example data</span>
+      <div className="mt-3 rounded-xl border border-[#edf1ed] p-3">
+        <div className="flex h-2.5 overflow-hidden rounded-full bg-[#edf1ed]">
+          <span className="w-[75%] bg-[#258568]" />
+          <span className="w-[15%] bg-[#8ec4a8]" />
+          <span className="w-[10%] bg-amber-400" />
         </div>
-        <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-[#edf1ed]">
-          <span className="w-1/2 bg-[#398263]" />
-          <span className="w-[29%] bg-[#9fc7aa]" />
-          <span className="w-[13%] bg-amber-400" />
-          <span className="w-[8%] bg-rose-400" />
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[9px] text-slate-500">
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#398263]" />Compliant <strong className="text-slate-700">12</strong></span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#9fc7aa]" />In progress <strong className="text-slate-700">7</strong></span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-400" />Needs review <strong className="text-slate-700">3</strong></span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-rose-400" />Non-compliant <strong className="text-slate-700">2</strong></span>
+        <div className="mt-2.5 flex flex-wrap gap-3 text-[9px] text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#258568]" />
+            Compliant <strong>18</strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#8ec4a8]" />
+            In progress <strong>4</strong>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-amber-400" />
+            Review <strong>2</strong>
+          </span>
         </div>
       </div>
-      <p className="mt-3 text-center text-[9px] text-slate-400">Illustrative report preview</p>
     </div>
   );
 }
@@ -673,36 +640,41 @@ function ProductShowcase({
   return (
     <details
       open={defaultOpen}
-      className="group overflow-hidden rounded-3xl border border-[#e4ece6] bg-white shadow-[0_8px_30px_rgba(25,55,43,0.045)] transition-shadow duration-300 open:shadow-[0_16px_45px_rgba(25,55,43,0.075)]"
+      className="group overflow-hidden rounded-2xl border border-[#dfe8e2] bg-white shadow-2xs transition-all duration-200 open:border-[#bfd3c6] open:shadow-md"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-5 p-6 marker:hidden sm:p-8 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 marker:hidden sm:px-7 sm:py-6 [&::-webkit-details-marker]:hidden">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">
-            {eyebrow}
-          </p>
-          <h3 className="mt-3 text-xl font-bold tracking-tight text-[#19372b] sm:text-2xl">
-            {title}
-          </h3>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-md bg-[#eef6f1] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#258568]">
+              {eyebrow}
+            </span>
+            <h3 className="text-base font-bold tracking-tight text-[#123c32] sm:text-lg">
+              {title}
+            </h3>
+          </div>
+          <p className="mt-1.5 max-w-3xl text-sm text-slate-500 line-clamp-2 group-open:line-clamp-none">
             {description}
           </p>
         </div>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#dce8df] bg-[#f4f8f5] text-xl font-medium text-[#286b50] transition duration-300 group-open:rotate-180">
-          <span className="group-open:hidden">+</span>
-          <span className="hidden group-open:inline">−</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dce8df] bg-[#f6faf7] text-lg font-medium text-[#123c32] transition group-open:rotate-45 group-open:bg-[#123c32] group-open:text-white">
+          +
         </span>
       </summary>
 
-      <div className={`grid items-center gap-8 border-t border-[#edf1ed] bg-[#fbfdfb] p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 ${reverse ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+      <div
+        className={`grid items-center gap-8 border-t border-[#edf2ee] bg-[#fafcfb] p-5 sm:p-7 lg:grid-cols-2 lg:gap-10 ${
+          reverse ? 'lg:[&>*:first-child]:order-2' : ''
+        }`}
+      >
         <div className="min-w-0">{children}</div>
-        <div className="max-w-xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#398263]">
-            What you can do
+        <div className="max-w-lg">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#258568]">
+            Key Capabilities
           </p>
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-4 space-y-3">
             {points.map((point) => (
               <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-slate-600">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#398263]" />
+                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#258568]" />
                 {point}
               </li>
             ))}
@@ -712,6 +684,7 @@ function ProductShowcase({
     </details>
   );
 }
+
 export default function HomePage() {
   const softwareSchema = {
     '@context': 'https://schema.org',
@@ -746,7 +719,7 @@ export default function HomePage() {
   };
 
   return (
-    <main className="home-page min-h-screen overflow-hidden bg-white text-[#20352d]">
+    <main className="min-h-screen overflow-hidden bg-white text-[#19372b] selection:bg-[#123c32] selection:text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
@@ -760,173 +733,286 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <header className="sticky top-0 z-50 border-b border-[#edf1ed] bg-white/90 shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-50 border-b border-[#ebf0ed] bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
           <Brand />
+
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
-            <Link href="/features" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">Features</Link>
-            <Link href="/how-it-works" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">How it works</Link>
+            <Link href="/features" className="text-sm font-medium text-slate-600 transition hover:text-[#123c32]">
+              Features
+            </Link>
+            <Link href="/how-it-works" className="text-sm font-medium text-slate-600 transition hover:text-[#123c32]">
+              How it works
+            </Link>
             <details className="group relative">
-              <summary className="cursor-pointer list-none text-sm font-semibold text-slate-600 transition hover:text-[#258568]">
+              <summary className="cursor-pointer list-none text-sm font-medium text-slate-600 transition hover:text-[#123c32]">
                 Solutions
               </summary>
-              <div className="absolute left-0 top-full z-50 mt-3 hidden w-64 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2.5 shadow-xl shadow-[#183628]/10 group-open:flex">
-                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Compliance tracker software</Link>
-                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Track compliance requirements</Link>
-                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Licences &amp; renewals</Link>
-                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Corrective action tracker</Link>
-                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Spreadsheet alternative</Link>
+              <div className="absolute left-0 top-full z-50 mt-3 hidden w-64 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2 shadow-xl shadow-[#123c32]/10 group-open:flex">
+                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#123c32]">
+                  Compliance tracker software
+                </Link>
+                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#123c32]">
+                  Track compliance requirements
+                </Link>
+                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#123c32]">
+                  Licences &amp; renewals
+                </Link>
+                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#123c32]">
+                  Corrective action tracker
+                </Link>
+                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#123c32]">
+                  Spreadsheet alternative
+                </Link>
               </div>
             </details>
-            <a href="#why-use-a-tracker" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">Why use a tracker?</a>
-            <a href="#faqs" className="text-sm font-semibold text-slate-600 transition hover:text-[#258568]">FAQs</a>
+            <a href="#why-use-a-tracker" className="text-sm font-medium text-slate-600 transition hover:text-[#123c32]">
+              Why use a tracker?
+            </a>
+            <a href="#faqs" className="text-sm font-medium text-slate-600 transition hover:text-[#123c32]">
+              FAQs
+            </a>
           </nav>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <Link href="/signin" className="inline-flex shrink-0 whitespace-nowrap rounded-lg px-1.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#174b3b] sm:px-3 sm:text-sm">Sign in</Link>
-            <Link href="/signup" className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#174b3b] px-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#103b2e] sm:gap-2 sm:px-4 sm:text-sm">
-              <span>Get started</span><span className="hidden sm:inline"> for free</span> <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              href="/signin"
+              className="hidden rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#123c32] sm:inline-flex"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/signup"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#123c32] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d2d25] sm:px-5 sm:text-sm"
+            >
+              <span>Get started</span>
+              <span className="hidden sm:inline">for free</span>
+              <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
             <details className="relative lg:hidden">
-              <summary aria-label="Open navigation menu" className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-[#e1e9e4] bg-white text-slate-700 transition hover:border-[#b9d1c1] hover:bg-[#f5f9f6]">
+              <summary
+                aria-label="Open navigation menu"
+                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-[#e1e9e4] bg-white text-slate-700 transition hover:bg-[#f5f9f6]"
+              >
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">Open navigation</span>
               </summary>
-              <div className="absolute right-0 top-full z-50 mt-3 flex w-60 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2.5 shadow-xl shadow-[#183628]/10">
-                <Link href="/features" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Features</Link>
-                <Link href="/how-it-works" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">How it works</Link>
+              <div className="absolute right-0 top-full z-50 mt-3 flex w-60 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2 shadow-xl shadow-[#123c32]/10">
+                <Link href="/features" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Features
+                </Link>
+                <Link href="/how-it-works" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  How it works
+                </Link>
                 <div className="my-1 border-t border-[#edf1ed]" />
-                <p className="px-3.5 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#398263]">Solutions</p>
-                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Compliance tracker software</Link>
-                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Track compliance requirements</Link>
-                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Licences &amp; renewals</Link>
-                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Corrective action tracker</Link>
-                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Spreadsheet alternative</Link>
-                <a href="#why-use-a-tracker" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">Why use a tracker?</a>
-                <a href="#faqs" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">FAQs</a>
-                <Link href="/about" className="rounded-xl px-3.5 py-3 text-sm font-medium text-slate-700 transition hover:bg-[#f2f7f3] hover:text-[#174b3b]">About</Link>
+                <p className="px-3.5 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#258568]">
+                  Solutions
+                </p>
+                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Compliance tracker software
+                </Link>
+                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Track compliance requirements
+                </Link>
+                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Licences &amp; renewals
+                </Link>
+                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Corrective action tracker
+                </Link>
+                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Spreadsheet alternative
+                </Link>
                 <div className="my-1 border-t border-[#edf1ed]" />
-                <Link href="/signin" className="rounded-xl px-3.5 py-3 text-sm font-semibold text-[#174b3b] transition hover:bg-[#f2f7f3] sm:hidden">Sign in</Link>
+                <a href="#why-use-a-tracker" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  Why use a tracker?
+                </a>
+                <a href="#faqs" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  FAQs
+                </a>
+                <Link href="/about" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
+                  About
+                </Link>
+                <Link href="/signin" className="mt-1 rounded-xl bg-[#f2f7f3] px-3.5 py-2.5 text-sm font-semibold text-[#123c32] sm:hidden">
+                  Sign in
+                </Link>
               </div>
             </details>
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative isolate px-5 pb-20 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_38%,rgba(205,232,215,0.72),transparent_48%)]" />
-        <div className="pointer-events-none absolute -left-40 top-10 -z-10 h-80 w-80 rounded-full bg-[#f1f7f2] blur-3xl" />
-        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
+      {/* Hero Section */}
+      <section className="relative isolate px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(215,236,224,0.6),transparent_55%)]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
           <div className="max-w-xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#dcebe0] bg-[#f1f8f3] px-3.5 py-2 text-xs font-semibold text-[#286b4e]">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#d7e8de] bg-[#f2f8f4] px-3.5 py-1.5 text-xs font-semibold text-[#1e6046]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#258568]" />
               Business compliance, made clearer
             </div>
-            <h1 className="text-[2.65rem] font-bold leading-[1.08] tracking-[-0.055em] text-[#19372b] sm:text-6xl lg:text-[4.1rem]">
-              A practical <span className="text-[#398263]">compliance tracker</span> for your business.
+
+            <h1 className="text-4xl font-bold leading-[1.08] tracking-[-0.04em] text-[#123c32] sm:text-5xl lg:text-[3.75rem]">
+              A practical <span className="text-[#258568]">compliance tracker</span> for your business.
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-8 text-slate-600 sm:text-lg">
+
+            <p className="mt-5 max-w-lg text-base leading-7 text-slate-600 sm:text-lg">
               ComplianceTracker helps you organise requirements, assign responsibility, keep supporting evidence together and follow important actions and review dates — all in one workspace.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/signup" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#174b3b] px-7 text-sm font-semibold text-white shadow-lg shadow-[#174b3b]/15 transition hover:-translate-y-0.5 hover:bg-[#103b2e]">
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/signup"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#123c32] px-7 text-sm font-semibold text-white shadow-lg shadow-[#123c32]/20 transition hover:-translate-y-0.5 hover:bg-[#0d2d25]"
+              >
                 Get started for free <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/features" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#dce6de] bg-white px-7 text-sm font-semibold text-[#304b3d] transition hover:border-[#a9c9b3] hover:bg-[#f8fbf8]">
+              <Link
+                href="/features"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d5e2da] bg-white px-7 text-sm font-semibold text-[#19372b] transition hover:border-[#9ec2ad] hover:bg-[#f7fbf8]"
+              >
                 Explore features <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs font-medium text-slate-500">
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#398263]" /> Clear ownership</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#398263]" /> Organised evidence</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-[#398263]" /> Visible deadlines</span>
-            </div>
-            <p className="mt-7 text-xs leading-6 text-slate-400">
-              A practical workspace for keeping track of the compliance work your business needs to manage.
+
+            {/* Trust Micro-Copy */}
+            <p className="mt-3 text-xs font-medium text-slate-400">
+              Free plan available · Set up in 2 minutes · No credit card required
             </p>
+
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-[#ebf0ed] pt-6 text-xs font-semibold text-[#2a4a3d]">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-[#258568]" /> Clear ownership
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-[#258568]" /> Organised evidence
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-[#258568]" /> Visible deadlines
+              </span>
+            </div>
           </div>
+
           <DashboardPreview />
         </div>
       </section>
 
-      {/* Benefit strip */}
-      <section className="border-y border-[#e8eee9] bg-[#f8faf8] px-5 py-8 sm:px-8 sm:py-9">
-        <div className="mx-auto grid max-w-7xl gap-7 sm:grid-cols-3 sm:gap-8">
-          {[
-            { icon: ClipboardList, title: 'Know what needs attention', text: 'See current requirement status at a glance.' },
-            { icon: FileCheck2, title: 'Keep evidence organised', text: 'Keep supporting files linked to relevant work.' },
-            { icon: Clock3, title: 'Keep responsibilities clear', text: 'See who owns each action and review date.' },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title} className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#e1ebe3] bg-white text-[#398263] shadow-sm">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h2 className="text-sm font-bold text-[#263d30]">{item.title}</h2>
-                  <p className="mt-1.5 text-xs leading-6 text-slate-500">{item.text}</p>
-                </div>
-              </div>
-            );
-          })}
+      {/* Before vs After Comparison Strip */}
+      <section className="border-y border-[#e6eee9] bg-[#f7faf8] px-5 py-12 sm:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-[#e3ebe6] bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Before · Scattered Tools
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
+                <li className="flex items-center gap-2.5">
+                  <X className="h-4 w-4 shrink-0 text-rose-500" />
+                  Spreadsheets with outdated status columns and broken links
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <X className="h-4 w-4 shrink-0 text-rose-500" />
+                  Audit evidence buried across emails and shared folders
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <X className="h-4 w-4 shrink-0 text-rose-500" />
+                  Missed licence renewals and forgotten corrective actions
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-[#c6ded0] bg-[#f1f8f4] p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#258568]">
+                After · ComplianceTracker Workspace
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#19372b]">
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-[#258568]" />
+                  Single register with clear status, owner and next review date
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-[#258568]" />
+                  Policies and certificates attached directly to requirements
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-[#258568]" />
+                  Automated visibility over upcoming deadlines and follow-ups
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
+      {/* Bento Capabilities Grid */}
+      <section className="px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">ONE CONNECTED WORKSPACE</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#258568]">
+              ONE CONNECTED WORKSPACE
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#123c32] sm:text-4xl">
               The tools to organise your compliance work.
             </h2>
-            <p className="mt-5 text-base leading-7 text-slate-500">
+            <p className="mt-4 text-base leading-7 text-slate-600">
               A compliance tracker should do more than list obligations. It should help your team see what needs to be done, who is responsible and where the supporting information belongs.
             </p>
           </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.number} className="group rounded-2xl border border-[#e6ede7] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#c4d9c9] hover:shadow-xl hover:shadow-[#214c36]/5 sm:p-7">
+                <div
+                  key={item.number}
+                  className="group rounded-2xl border border-[#e3ece7] bg-white p-6 transition duration-200 hover:-translate-y-1 hover:border-[#b7d3c2] hover:shadow-lg hover:shadow-[#123c32]/5"
+                >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263] transition group-hover:bg-[#174b3b] group-hover:text-white">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf6ef] text-[#258568] transition group-hover:bg-[#123c32] group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="text-xs font-semibold tracking-widest text-[#b0c5b5]">{item.number}</span>
+                    <span className="text-xs font-bold tracking-widest text-[#b8ccc0]">
+                      {item.number}
+                    </span>
                   </div>
-                  <h3 className="mt-6 text-base font-bold text-[#263d30]">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-500">{item.text}</p>
+                  <h3 className="mt-5 text-base font-bold text-[#123c32]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">{item.text}</p>
                 </div>
               );
             })}
           </div>
-          <div className="mt-8 text-center">
-            <Link href="/features" className="inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition hover:text-[#174b3b]">
+
+          <div className="mt-10 text-center">
+            <Link
+              href="/features"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#d5e2da] bg-white px-5 py-2.5 text-sm font-semibold text-[#123c32] transition hover:border-[#123c32] hover:bg-[#f7faf8]"
+            >
               Explore all features <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Product showcases */}
-      <section className="border-y border-[#e8eee9] bg-[#f8faf8] px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-16 max-w-2xl text-center lg:mb-20">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">SEE HOW IT FITS TOGETHER</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
+      {/* Interactive Product Showcases (Compact Accordion Drawers) */}
+      <section className="border-y border-[#e6eee9] bg-[#f7faf8] px-5 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto max-w-5xl">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#258568]">
+              SEE HOW IT FITS TOGETHER
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#123c32] sm:text-4xl">
               From requirements to evidence and follow-up.
             </h2>
-            <p className="mt-5 text-base leading-7 text-slate-500">
+            <p className="mt-4 text-base leading-7 text-slate-600">
               Keep the different parts of business compliance connected, instead of managing every task in a separate place.
             </p>
           </div>
 
-          <div className="space-y-20 lg:space-y-28">
+          <div className="space-y-4">
             <ProductShowcase
               defaultOpen
-              eyebrow="01 / COMPLIANCE REGISTER"
+              eyebrow="01 / REGISTER"
               title="Keep every requirement in a structured register."
               description="Build a record for each requirement, with its category, current status, accountable owner and next review date."
               points={[
@@ -939,7 +1025,7 @@ export default function HomePage() {
             </ProductShowcase>
 
             <ProductShowcase
-              eyebrow="02 / DOCUMENTS & EVIDENCE"
+              eyebrow="02 / EVIDENCE"
               title="Keep supporting evidence connected to the work."
               description="See which requirement each file supports and when it was added, so policies, records and other evidence are easier to locate during a review."
               points={[
@@ -953,7 +1039,7 @@ export default function HomePage() {
             </ProductShowcase>
 
             <ProductShowcase
-              eyebrow="03 / CORRECTIVE ACTIONS"
+              eyebrow="03 / ACTIONS"
               title="Give follow-up work a clear owner."
               description="Turn identified gaps into trackable tasks. Give each action an owner and due date, then monitor its status through to completion."
               points={[
@@ -966,7 +1052,7 @@ export default function HomePage() {
             </ProductShowcase>
 
             <ProductShowcase
-              eyebrow="04 / REPORTS & PROGRESS"
+              eyebrow="04 / REPORTS"
               title="Understand what is complete and what needs attention."
               description="Review how requirements are distributed across compliance statuses, then identify open actions and records that need attention."
               points={[
@@ -980,7 +1066,7 @@ export default function HomePage() {
             </ProductShowcase>
 
             <ProductShowcase
-              eyebrow="05 / LICENCES & RENEWALS"
+              eyebrow="05 / RENEWALS"
               title="Keep licences and renewal dates from slipping through the cracks."
               description="Maintain a dedicated record of business licences, permits, insurance and certifications. Keep expiry dates, issuing authorities and supporting evidence organised in one place."
               points={[
@@ -1009,54 +1095,88 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="px-5 py-16 sm:px-8 sm:py-20">
+      {/* How It Works */}
+      <section className="px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">HOW IT WORKS</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#258568]">
+              HOW IT WORKS
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#123c32] sm:text-4xl">
               A simple process for keeping compliance on track.
             </h2>
-            <p className="mt-4 text-base leading-7 text-slate-500">
+            <p className="mt-4 text-base leading-7 text-slate-600">
               Move from recording requirements to reviewing progress in one connected workspace.
             </p>
           </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { number: '01', icon: ClipboardList, title: 'Record requirements', text: 'Create records for the obligations and internal requirements you monitor.' },
-              { number: '02', icon: Users, title: 'Assign ownership', text: 'Make responsibility for each requirement clear.' },
-              { number: '03', icon: FileCheck2, title: 'Attach evidence', text: 'Keep supporting documents connected to relevant records.' },
-              { number: '04', icon: CalendarDays, title: 'Review progress', text: 'Check statuses, dates and follow-up actions.' },
+              {
+                number: '01',
+                icon: ClipboardList,
+                title: 'Record requirements',
+                text: 'Create records for the obligations and internal requirements you monitor.',
+              },
+              {
+                number: '02',
+                icon: Users,
+                title: 'Assign ownership',
+                text: 'Make responsibility for each requirement clear.',
+              },
+              {
+                number: '03',
+                icon: FileCheck2,
+                title: 'Attach evidence',
+                text: 'Keep supporting documents connected to relevant records.',
+              },
+              {
+                number: '04',
+                icon: CalendarDays,
+                title: 'Review progress',
+                text: 'Check statuses, dates and follow-up actions.',
+              },
             ].map((step) => {
               const Icon = step.icon;
               return (
-                <div key={step.number} className="rounded-2xl border border-[#e6ede7] bg-white p-5 sm:p-6">
+                <div
+                  key={step.number}
+                  className="rounded-2xl border border-[#e3ece7] bg-[#fafcfb] p-6"
+                >
                   <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf6ef] text-[#398263]">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#258568] shadow-2xs border border-[#e3ece7]">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="text-xs font-semibold tracking-widest text-[#b0c5b5]">{step.number}</span>
+                    <span className="text-xs font-bold tracking-widest text-[#9cb5a7]">
+                      {step.number}
+                    </span>
                   </div>
-                  <h3 className="mt-5 text-base font-bold text-[#263d30]">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-500">{step.text}</p>
+                  <h3 className="mt-5 text-base font-bold text-[#123c32]">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{step.text}</p>
                 </div>
               );
             })}
           </div>
-          <div className="mt-7 text-center">
-            <Link href="/how-it-works" className="inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition hover:text-[#174b3b]">
+
+          <div className="mt-9 text-center">
+            <Link
+              href="/how-it-works"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#258568] transition hover:text-[#123c32]"
+            >
               See how ComplianceTracker works <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* What a compliance tracker is and who it serves */}
-      <section id="why-use-a-tracker" className="bg-[#f8faf8] px-5 py-16 sm:px-8 sm:py-20">
+      {/* Understanding Compliance Tracking */}
+      <section id="why-use-a-tracker" className="border-y border-[#e6eee9] bg-[#f7faf8] px-5 py-16 sm:px-8 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">UNDERSTANDING COMPLIANCE TRACKING</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#258568]">
+              UNDERSTANDING COMPLIANCE TRACKING
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#123c32] sm:text-4xl">
               What is a compliance tracker?
             </h2>
             <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">
@@ -1066,20 +1186,23 @@ export default function HomePage() {
               Instead of keeping this information across separate spreadsheets, folders and email conversations, a dedicated workspace brings related compliance activities together so they are easier to manage and review.
             </p>
           </div>
-          <div className="rounded-2xl border border-[#e4ece5] bg-white p-6 sm:p-8">
-            <h3 className="text-lg font-bold text-[#263d30]">Who can use a compliance tracker?</h3>
+
+          <div className="rounded-2xl border border-[#dce6df] bg-white p-6 shadow-xs sm:p-8">
+            <h3 className="text-lg font-bold text-[#123c32]">
+              Who can use a compliance tracker?
+            </h3>
             <p className="mt-2 text-sm leading-6 text-slate-500">
               Useful for teams responsible for keeping business requirements organised, including:
             </p>
-            <ul className="mt-5 space-y-4">
+            <ul className="mt-5 space-y-3.5">
               {[
                 'Small and growing businesses',
                 'Operations and administration teams',
                 'People responsible for internal policies and reviews',
                 'Teams coordinating evidence and corrective actions',
               ].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm leading-6 text-[#34483d]">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#398263]" />
+                <li key={item} className="flex items-start gap-3 text-sm leading-6 text-[#19372b]">
+                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#258568]" />
                   {item}
                 </li>
               ))}
@@ -1088,57 +1211,76 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faqs" className="px-5 py-20 sm:px-8 sm:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
+      {/* FAQs */}
+      <section id="faqs" className="px-5 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#398263]">COMMON QUESTIONS</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#19372b] sm:text-4xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#258568]">
+              COMMON QUESTIONS
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#123c32] sm:text-4xl">
               Compliance tracker FAQs.
             </h2>
-            <p className="mt-5 text-sm leading-7 text-slate-500 sm:text-base">
+            <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
               Learn more about compliance tracking, organising evidence and using ComplianceTracker to keep business requirements in view.
             </p>
-            <Link href="/faq" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#287452] transition hover:text-[#174b3b]">
+            <Link
+              href="/faq"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#258568] transition hover:text-[#123c32]"
+            >
               Visit the FAQ page <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+
           <div className="space-y-3">
-            {faqs.map((faq, index) => (
-              <details key={faq.question} className="group rounded-xl border border-[#e6ede7] bg-white p-5 open:border-[#cfe1d3] open:bg-[#fbfdfb] sm:p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold leading-6 text-[#263d30]">
+            {faqs.map((faq) => (
+              <details
+                key={faq.question}
+                className="group rounded-2xl border border-[#e3ece7] bg-white p-5 transition open:border-[#bfd3c6] open:bg-[#fafcfb] sm:p-6"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold leading-6 text-[#123c32] sm:text-base">
                   <span>{faq.question}</span>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#edf6ef] text-[#398263] transition group-open:rotate-45">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#edf6ef] text-[#258568] transition group-open:rotate-45 group-open:bg-[#123c32] group-open:text-white">
                     <span className="text-lg leading-none">+</span>
                   </span>
                 </summary>
-                <p className="mt-4 max-w-3xl pr-8 text-sm leading-7 text-slate-500">{faq.answer}</p>
+                <p className="mt-4 max-w-3xl pr-8 text-sm leading-7 text-slate-600">{faq.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="bg-[#173d31] px-5 py-16 sm:px-8 sm:py-20">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#a6d3b6]">A MORE ORGANISED APPROACH</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Bring your compliance work into one clear workspace.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#d0e0d5] sm:text-base">
-              Keep requirements, supporting evidence, responsibilities and follow-up activities organised with ComplianceTracker.
-            </p>
+      {/* High-Contrast Closing CTA */}
+      <section className="px-5 pb-16 sm:px-8 sm:pb-24">
+        <div className="mx-auto max-w-7xl rounded-3xl bg-[#123c32] px-6 py-14 shadow-xl shadow-[#123c32]/15 sm:px-12 sm:py-16">
+          <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8fd4b2]">
+                A MORE ORGANISED APPROACH
+              </p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Bring your compliance work into one clear workspace.
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-[#cde3d7] sm:text-base">
+                Keep requirements, supporting evidence, responsibilities and follow-up activities organised with ComplianceTracker.
+              </p>
+            </div>
+            <div className="flex flex-col items-start gap-2.5 sm:items-end">
+              <Link
+                href="/signup"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-bold text-[#123c32] shadow-md transition hover:-translate-y-0.5 hover:bg-[#edf6ef]"
+              >
+                Get started for free <ArrowRight className="h-4 w-4" />
+              </Link>
+              <span className="text-xs text-[#9ec4b1]">No credit card required</span>
+            </div>
           </div>
-          <Link href="/signup" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-bold text-[#174b3b] transition hover:-translate-y-0.5 hover:bg-[#edf6ef]">
-            Get started for free <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#e5ece7] bg-[#f7faf8] px-5 pb-7 pt-14 sm:px-8 sm:pt-16">
+      <footer className="border-t border-[#e5ece7] bg-[#f7faf8] px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 border-b border-[#e5ece7] pb-11 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-12">
             <div className="max-w-sm">
@@ -1146,13 +1288,16 @@ export default function HomePage() {
               <p className="mt-5 text-sm leading-7 text-slate-500">
                 A clearer way to organise business compliance requirements, supporting documents, responsibilities and follow-up.
               </p>
-              <Link href="/signup" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#258568] transition hover:text-[#174b3b]">
+              <Link
+                href="/signup"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#258568] transition hover:text-[#123c32]"
+              >
                 Get started <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#19372b]">Product</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#123c32]">Product</h2>
               <nav aria-label="Product links" className="mt-5 flex flex-col items-start gap-3.5 text-sm text-slate-500">
                 <Link href="/features" className="transition hover:text-[#258568]">Features</Link>
                 <Link href="/compliance-tracker-software" className="transition hover:text-[#258568]">Compliance tracker software</Link>
@@ -1162,7 +1307,7 @@ export default function HomePage() {
             </div>
 
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#19372b]">Explore</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#123c32]">Explore</h2>
               <nav aria-label="Explore links" className="mt-5 flex flex-col items-start gap-3.5 text-sm text-slate-500">
                 <Link href="/how-it-works" className="transition hover:text-[#258568]">How it works</Link>
                 <Link href="/track-compliance-requirements" className="transition hover:text-[#258568]">Track compliance requirements</Link>
@@ -1173,7 +1318,7 @@ export default function HomePage() {
             </div>
 
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#19372b]">Your account</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#123c32]">Your account</h2>
               <nav aria-label="Account links" className="mt-5 flex flex-col items-start gap-3.5 text-sm text-slate-500">
                 <Link href="/signin" className="transition hover:text-[#258568]">Sign in</Link>
                 <Link href="/signup" className="transition hover:text-[#258568]">Create an account</Link>
