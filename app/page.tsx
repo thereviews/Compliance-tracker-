@@ -779,7 +779,7 @@ export default function HomePage() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/signin"
-              className="hidden rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#123c32] sm:inline-flex"
+              className="inline-flex shrink-0 rounded-lg px-1.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#123c32] sm:px-3.5 sm:text-sm"
             >
               Sign in
             </Link>

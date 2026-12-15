@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, Menu, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import MobileNavigation from '@/components/MobileNavigation';
 import type { ReactNode } from 'react';
 
 export default function PublicPageLayout({
@@ -53,19 +54,9 @@ export default function PublicPageLayout({
             >
               <span>Get started</span><span className="hidden sm:inline"> for free</span> <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
-            <details className="relative md:hidden">
-              <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Open navigation</span>
-              </summary>
-              <div className="absolute right-0 top-full mt-2 flex w-48 flex-col rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                <Link className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50" href="/features">Features</Link>
-                <Link className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50" href="/how-it-works">How it works</Link>
-                <Link className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50" href="/about">About</Link>
-                <Link className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50" href="/faq">FAQs</Link>
-                <Link className="rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50" href="/signin">Sign in</Link>
-              </div>
-            </details>
+            <div className="md:hidden">
+              <MobileNavigation />
+            </div>
           </div>
         </div>
 
