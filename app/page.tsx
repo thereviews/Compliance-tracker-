@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import MobileNavigation from '@/components/MobileNavigation';
 import {
   ArrowRight,
   ShieldCheck,
@@ -790,55 +791,9 @@ export default function HomePage() {
               <span className="hidden sm:inline">for free</span>
               <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
-            <details className="relative lg:hidden">
-              <summary
-                aria-label="Open navigation menu"
-                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-[#e1e9e4] bg-white text-slate-700 transition hover:bg-[#f5f9f6]"
-              >
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Open navigation</span>
-              </summary>
-              <div className="absolute right-0 top-full z-50 mt-3 flex w-60 flex-col rounded-2xl border border-[#e2ebe5] bg-white p-2 shadow-xl shadow-[#123c32]/10">
-                <Link href="/features" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Features
-                </Link>
-                <Link href="/how-it-works" className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  How it works
-                </Link>
-                <div className="my-1 border-t border-[#edf1ed]" />
-                <p className="px-3.5 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#258568]">
-                  Solutions
-                </p>
-                <Link href="/compliance-tracker-software" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Compliance tracker software
-                </Link>
-                <Link href="/track-compliance-requirements" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Track compliance requirements
-                </Link>
-                <Link href="/compliance-renewal-tracker" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Licences &amp; renewals
-                </Link>
-                <Link href="/corrective-action-tracker" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Corrective action tracker
-                </Link>
-                <Link href="/compliance-tracker-spreadsheet-alternative" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Spreadsheet alternative
-                </Link>
-                <div className="my-1 border-t border-[#edf1ed]" />
-                <a href="#why-use-a-tracker" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  Why use a tracker?
-                </a>
-                <a href="#faqs" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  FAQs
-                </a>
-                <Link href="/about" className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#f2f7f3]">
-                  About
-                </Link>
-                <Link href="/signin" className="mt-1 rounded-xl bg-[#f2f7f3] px-3.5 py-2.5 text-sm font-semibold text-[#123c32] sm:hidden">
-                  Sign in
-                </Link>
-              </div>
-            </details>
+            <div className="lg:hidden">
+              <MobileNavigation />
+            </div>
           </div>
         </div>
       </header>
