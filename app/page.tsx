@@ -1206,6 +1206,67 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Current Pricing */}
+      <section id="pricing" className="border-y border-[#e6eee9] bg-[#f7faf8] px-5 py-16 sm:px-8 sm:py-24">
+        <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#258568]">
+              SIMPLE, TRANSPARENT PRICING
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#123c32] sm:text-4xl">
+              Start managing compliance for free.
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-600">
+              Organise requirements, evidence, renewals and corrective actions in one workspace.
+            </p>
+          </div>
+
+          <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-[#dce8df] bg-white p-7 shadow-lg shadow-[#123c32]/5 sm:p-10">
+            <div className="text-center">
+              <span className="inline-flex rounded-full bg-[#edf6ef] px-3 py-1 text-xs font-bold text-[#258568]">
+                AVAILABLE NOW
+              </span>
+              <p className="mt-5 text-sm font-semibold text-slate-500">
+                ComplianceTracker
+              </p>
+              <p className="mt-2 text-4xl font-bold tracking-tight text-[#123c32]">
+                Free to get started
+              </p>
+              <p className="mt-3 text-sm text-slate-500">
+                No credit card required.
+              </p>
+            </div>
+
+            <div className="my-8 h-px bg-[#e8eee9]" />
+
+            <ul className="space-y-4">
+              {[
+                'Compliance register',
+                'Documents and supporting evidence',
+                'Licences and renewals',
+                'Corrective actions and follow-up',
+                'Reports and activity history',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm text-[#19372b]">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#258568]" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              href="/signup"
+              className="mt-9 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#123c32] px-6 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#0d2d25]"
+            >
+              Get started for free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <p className="mt-3 text-center text-xs text-slate-400">
+              Start organising your compliance work today.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* High-Contrast Closing CTA */}
       <section className="px-5 pb-16 sm:px-8 sm:pb-24">
         <div className="mx-auto max-w-7xl rounded-3xl bg-[#123c32] px-6 py-14 shadow-xl shadow-[#123c32]/15 sm:px-12 sm:py-16">
