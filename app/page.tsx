@@ -134,11 +134,11 @@ const features = [
 
 function Brand() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5" aria-label="ComplianceTracker home">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123c32] text-white shadow-sm transition-transform group-hover:scale-105">
+    <Link href="/" className="group flex items-center gap-2 sm:gap-2.5" aria-label="ComplianceTracker home">
+      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#123c32] sm:h-9 sm:w-9 text-white shadow-sm transition-transform group-hover:scale-105">
         <ShieldCheck className="h-5 w-5" />
       </span>
-      <span className="text-[18px] font-bold tracking-tight text-[#123c32]">
+      <span className="text-[16px] font-bold tracking-tight text-[#123c32] sm:text-[18px]">
         Compliance<span className="text-[#258568]">Tracker</span>
       </span>
     </Link>
@@ -736,7 +736,7 @@ export default function HomePage() {
 
       {/* Sticky Header */}
       <header className="sticky top-0 z-50 border-b border-[#ebf0ed] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
+        <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-5 sm:px-8">
           <Brand />
 
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
@@ -776,16 +776,16 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <Link
               href="/signin"
-              className="inline-flex shrink-0 rounded-lg px-1.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#123c32] sm:px-3.5 sm:text-sm"
+              className="inline-flex shrink-0 rounded-lg px-1 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#f3f8f4] hover:text-[#123c32] sm:px-3.5 sm:text-sm"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#123c32] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d2d25] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#123c32] px-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0d2d25] sm:px-5 sm:text-sm"
             >
               <span>Get started</span>
               <span className="hidden sm:inline">for free</span>
