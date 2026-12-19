@@ -9,6 +9,53 @@ import { UploadRenewalModal } from '@/components/UploadRenewalModal';
 import { WelcomeOnboarding } from '@/components/WelcomeOnboarding';
 import { toast } from 'sonner';
 
+type NotificationSettings = {
+  remind_30_days: boolean;
+  remind_7_days: boolean;
+  remind_1_day: boolean;
+  remind_on_due_date: boolean;
+  remind_overdue: boolean;
+};
+
+const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
+  remind_30_days: true,
+  remind_7_days: true,
+  remind_1_day: true,
+  remind_on_due_date: true,
+  remind_overdue: true,
+};
+
+const NOTIFICATION_OPTIONS: {
+  key: keyof NotificationSettings;
+  label: string;
+  description: string;
+}[] = [
+  {
+    key: 'remind_30_days',
+    label: '30 days before',
+    description: 'Send a reminder 30 days before the due date.',
+  },
+  {
+    key: 'remind_7_days',
+    label: '7 days before',
+    description: 'Send a reminder 7 days before the due date.',
+  },
+  {
+    key: 'remind_1_day',
+    label: '1 day before',
+    description: 'Send a reminder one day before the due date.',
+  },
+  {
+    key: 'remind_on_due_date',
+    label: 'On the due date',
+    description: 'Send a reminder on the day the item is due.',
+  },
+  {
+    key: 'remind_overdue',
+    label: 'Overdue reminders',
+    description: 'Continue sending reminders while an item is overdue.',
+  },
+];
 
 const SkeletonBlock = ({ className = '' }: { className?: string }) => (
   <div
@@ -28,6 +75,18 @@ export default function Dashboard() {
   const [availableWorkspaces, setAvailableWorkspaces] = useState<any[]>([]);
   const [workspaceName, setWorkspaceName] = useState('');
   const [savingWorkspace, setSavingWorkspace] = useState(false);
+  const [notificationSettings, setNotificationSettings] =
+    useState<NotificationSettings>(DEFAULT_NOTIFICATION_SETTINGS);
+  const [notificationSettingsDraft, setNotificationSettingsDraft] =
+    useState<NotificationSettings>(DEFAULT_NOTIFICATION_SETTINGS);
+  const [loadingNotificationSettings, setLoadingNotificationSettings] =
+    useState(false);
+  const [notificationSettingsLoadError, setNotificationSettingsLoadError] =
+    useState('');
+  const [notificationSettingsReload, setNotificationSettingsReload] =
+    useState(0);
+  const [savingNotificationSettings, setSavingNotificationSettings] =
+    useState(false);
 
   const [accountName, setAccountName] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
@@ -156,6 +215,7 @@ export default function Dashboard() {
 
   const router = useRouter();
   const workspaceDataRequest = useRef(0);
+  const notificationSettingsRequest = useRef(0);
   const subscriptionRequest = useRef(0);
   const workspaceSubscription = useRef<any>(null);
   const teamMembersRequest = useRef(0);
@@ -338,6 +398,76 @@ export default function Dashboard() {
     void loadActivity();
     return () => { cancelled = true; };
   }, [activeTab, workspace?.id]);
+
+  useEffect(() => {
+    const requestId = ++notificationSettingsRequest.current;
+
+    if (!workspace?.id) {
+      setNotificationSettings(DEFAULT_NOTIFICATION_SETTINGS);
+      setNotificationSettingsDraft(DEFAULT_NOTIFICATION_SETTINGS);
+      setLoadingNotificationSettings(false);
+      setNotificationSettingsLoadError('');
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadNotificationSettings = async () => {
+      setLoadingNotificationSettings(true);
+      setNotificationSettingsLoadError('');
+      setNotificationSettings(DEFAULT_NOTIFICATION_SETTINGS);
+      setNotificationSettingsDraft(DEFAULT_NOTIFICATION_SETTINGS);
+
+      try {
+        const headers = await getAuthHeaders();
+
+        if (cancelled || requestId !== notificationSettingsRequest.current) {
+          return;
+        }
+
+        const response = await fetch(
+          `/api/workspaces/notifications?workspaceId=${encodeURIComponent(workspace.id)}`,
+          { headers }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.settings) {
+          throw new Error(result.error || 'Could not load notification settings.');
+        }
+
+        const settings = {
+          ...DEFAULT_NOTIFICATION_SETTINGS,
+          ...result.settings,
+        } as NotificationSettings;
+
+        if (cancelled || requestId !== notificationSettingsRequest.current) {
+          return;
+        }
+
+        setNotificationSettings(settings);
+        setNotificationSettingsDraft(settings);
+      } catch (error: any) {
+        if (!cancelled && requestId === notificationSettingsRequest.current) {
+          console.error('Notification settings load error:', error);
+          setNotificationSettingsLoadError(
+            error.message || 'Could not load notification settings.'
+          );
+          toast.error(error.message || 'Could not load notification settings.');
+        }
+      } finally {
+        if (!cancelled && requestId === notificationSettingsRequest.current) {
+          setLoadingNotificationSettings(false);
+        }
+      }
+    };
+
+    void loadNotificationSettings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [workspace?.id, notificationSettingsReload]);
 
   const initWorkspace = async () => {
     try {
@@ -694,6 +824,55 @@ export default function Dashboard() {
       toast.error(error.message || 'Could not change your password.');
     } finally {
       setChangingPassword(false);
+    }
+  };
+
+  const saveNotificationSettings = async () => {
+    if (
+      !!notificationSettingsLoadError ||
+      !workspace?.id ||
+      !['Owner', 'Admin'].includes(workspace.role)
+    ) {
+      toast.error('Only workspace owners and admins can change notification settings.');
+      return;
+    }
+
+    setSavingNotificationSettings(true);
+
+    try {
+      const headers = await getAuthHeaders();
+
+      const response = await fetch('/api/workspaces/notifications', {
+        method: 'PATCH',
+        headers: {
+          ...headers,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          workspaceId: workspace.id,
+          ...notificationSettingsDraft,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.settings) {
+        throw new Error(result.error || 'Could not save notification settings.');
+      }
+
+      const savedSettings = {
+        ...DEFAULT_NOTIFICATION_SETTINGS,
+        ...result.settings,
+      } as NotificationSettings;
+
+      setNotificationSettings(savedSettings);
+      setNotificationSettingsDraft(savedSettings);
+      toast.success('Notification settings saved.');
+    } catch (error: any) {
+      console.error('Notification settings save error:', error);
+      toast.error(error.message || 'Could not save notification settings.');
+    } finally {
+      setSavingNotificationSettings(false);
     }
   };
 
@@ -4838,7 +5017,102 @@ export default function Dashboard() {
 
             
 
-              <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-100 px-6 py-5">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Notifications
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Choose when your workspace receives email reminders for compliance requirements, corrective actions and licences or renewals.
+                </p>
+              </div>
+
+              <div className="space-y-1 p-5 sm:p-6">
+                {notificationSettingsLoadError ? (
+                  <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                    <p className="text-sm text-red-700">
+                      Notification preferences could not be loaded. Your existing settings have not been changed.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setNotificationSettingsReload((current) => current + 1)}
+                      className="mt-3 rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : loadingNotificationSettings ? (
+                  <p className="py-4 text-sm text-slate-500">
+                    Loading notification preferences...
+                  </p>
+                ) : (
+                  NOTIFICATION_OPTIONS.map((option) => (
+                    <label
+                      key={option.key}
+                      className={`flex items-center justify-between gap-4 rounded-xl px-3 py-4 transition ${
+                        ['Owner', 'Admin'].includes(workspace?.role)
+                          ? 'cursor-pointer hover:bg-slate-50'
+                          : 'cursor-default'
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-800">
+                          {option.label}
+                        </span>
+                        <span className="mt-1 block text-xs leading-5 text-slate-500">
+                          {option.description}
+                        </span>
+                      </span>
+
+                      <input
+                        type="checkbox"
+                        checked={notificationSettingsDraft[option.key]}
+                        disabled={
+                          !['Owner', 'Admin'].includes(workspace?.role) ||
+                          loadingNotificationSettings ||
+                          !!notificationSettingsLoadError ||
+                          savingNotificationSettings
+                        }
+                        onChange={(event) =>
+                          setNotificationSettingsDraft((current) => ({
+                            ...current,
+                            [option.key]: event.target.checked,
+                          }))
+                        }
+                        className="h-5 w-5 shrink-0 rounded border-slate-300 text-blue-600 accent-blue-600 focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                    </label>
+                  ))
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+                  <p className="text-xs text-slate-500">
+                    {['Owner', 'Admin'].includes(workspace?.role)
+                      ? 'These preferences apply to everyone in this workspace.'
+                      : 'Only workspace owners and admins can change these preferences.'}
+                  </p>
+
+                  {['Owner', 'Admin'].includes(workspace?.role) && (
+                    <button
+                      type="button"
+                      onClick={saveNotificationSettings}
+                      disabled={
+                        loadingNotificationSettings ||
+                        !!notificationSettingsLoadError ||
+                        savingNotificationSettings ||
+                        JSON.stringify(notificationSettingsDraft) ===
+                          JSON.stringify(notificationSettings)
+                      }
+                      className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {savingNotificationSettings ? 'Saving...' : 'Save notification settings'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
                   Welcome introduction

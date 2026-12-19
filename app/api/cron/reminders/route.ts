@@ -4,7 +4,33 @@ import { supabaseAdmin } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 
-const REMINDER_DAYS = [30, 7, 1, 0];
+type NotificationSettings = {
+  remind_30_days: boolean;
+  remind_7_days: boolean;
+  remind_1_day: boolean;
+  remind_on_due_date: boolean;
+  remind_overdue: boolean;
+};
+
+const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
+  remind_30_days: true,
+  remind_7_days: true,
+  remind_1_day: true,
+  remind_on_due_date: true,
+  remind_overdue: true,
+};
+
+function getReminderDays(
+  daysUntil: number,
+  settings: NotificationSettings
+): number | null {
+  if (daysUntil < 0) return settings.remind_overdue ? -1 : null;
+  if (daysUntil === 30) return settings.remind_30_days ? 30 : null;
+  if (daysUntil === 7) return settings.remind_7_days ? 7 : null;
+  if (daysUntil === 1) return settings.remind_1_day ? 1 : null;
+  if (daysUntil === 0) return settings.remind_on_due_date ? 0 : null;
+  return null;
+}
 
 async function sendReminderEmail(message: {
   to: string;
@@ -235,6 +261,35 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const { data: notificationSettingsRows, error: notificationSettingsError } =
+      await supabaseAdmin
+        .from('workspace_notification_settings')
+        .select(
+          'workspace_id, remind_30_days, remind_7_days, remind_1_day, remind_on_due_date, remind_overdue'
+        );
+
+    if (notificationSettingsError) {
+      throw new Error(
+        `Could not load workspace notification settings: ${notificationSettingsError.message}`
+      );
+    }
+
+    const notificationSettingsByWorkspace = new Map<
+      string,
+      NotificationSettings
+    >(
+      (notificationSettingsRows || []).map((row) => [
+        row.workspace_id,
+        {
+          remind_30_days: row.remind_30_days,
+          remind_7_days: row.remind_7_days,
+          remind_1_day: row.remind_1_day,
+          remind_on_due_date: row.remind_on_due_date,
+          remind_overdue: row.remind_overdue,
+        }]
+      )
+    );
+
     const today = getTodayUTC();
 
     const { data: requirements, error: requirementsError } =
@@ -263,13 +318,11 @@ export async function GET(req: Request) {
 
       const daysUntil = getDaysUntil(requirement.deadline, today);
 
-      let reminderDays: number | null = null;
-
-      if (daysUntil < 0) {
-        reminderDays = -1;
-      } else if (REMINDER_DAYS.includes(daysUntil)) {
-        reminderDays = daysUntil;
-      }
+      const reminderDays = getReminderDays(
+        daysUntil,
+        notificationSettingsByWorkspace.get(requirement.workspace_id) ||
+          DEFAULT_NOTIFICATION_SETTINGS
+      );
 
       if (reminderDays === null) {
         continue;
@@ -536,13 +589,11 @@ export async function GET(req: Request) {
 
       const daysUntil = getDaysUntil(action.due_date, today);
 
-      let reminderDays: number | null = null;
-
-      if (daysUntil < 0) {
-        reminderDays = -1;
-      } else if (REMINDER_DAYS.includes(daysUntil)) {
-        reminderDays = daysUntil;
-      }
+      const reminderDays = getReminderDays(
+        daysUntil,
+        notificationSettingsByWorkspace.get(action.workspace_id) ||
+          DEFAULT_NOTIFICATION_SETTINGS
+      );
 
       if (reminderDays === null) {
         continue;
@@ -817,13 +868,11 @@ export async function GET(req: Request) {
       const expiryDate = String(renewal.expiry_date).slice(0, 10);
       const daysUntil = getDaysUntil(expiryDate, today);
 
-      let reminderDays: number | null = null;
-
-      if (daysUntil < 0) {
-        reminderDays = -1;
-      } else if (REMINDER_DAYS.includes(daysUntil)) {
-        reminderDays = daysUntil;
-      }
+      const reminderDays = getReminderDays(
+        daysUntil,
+        notificationSettingsByWorkspace.get(renewal.workspace_id) ||
+          DEFAULT_NOTIFICATION_SETTINGS
+      );
 
       if (reminderDays === null) continue;
 
