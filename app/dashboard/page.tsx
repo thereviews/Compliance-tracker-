@@ -2357,7 +2357,7 @@ export default function Dashboard() {
             <UserRound className={`h-5 w-5 shrink-0 ${
               activeTab === 'account' ? 'text-blue-600' : 'text-slate-400'
             }`} />
-            Account settings
+            Settings
           </button>
           <button
             type="button"
