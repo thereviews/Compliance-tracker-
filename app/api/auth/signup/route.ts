@@ -228,6 +228,42 @@ export async function POST(req: Request) {
       `,
     });
 
+    // Notify the platform owner about new self-service registrations.
+    // This is deliberately non-blocking: notification failures must not
+    // prevent the new user from completing signup.
+    if (!invitationToken) {
+      try {
+        const ownerEmail = 'Adenabdi0653@gmail.com';
+        const safeFullName = escapeHtml(name);
+        const safeEmail = escapeHtml(email);
+        const safeWorkspace = escapeHtml(workspaceName);
+
+        await sendResendEmail({
+          to: ownerEmail,
+          subject: 'New ComplianceTracker signup',
+          text:
+            `A new user has registered for ComplianceTracker.\n\n` +
+            `Name: ${name}\n` +
+            `Email: ${email}\n` +
+            `Workspace: ${workspaceName}\n\n` +
+            'The user still needs to confirm their email address.',
+          html: `
+            <div style="background:#f8fafc;padding:32px 16px;font-family:Arial,sans-serif;color:#0f172a">
+              <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:32px">
+                <h2 style="color:#047857;margin-top:0">New ComplianceTracker signup</h2>
+                <p>A new user has registered.</p>
+                <p><strong>Name:</strong> ${safeFullName}</p>
+                <p><strong>Email:</strong> ${safeEmail}</p>
+                <p><strong>Workspace:</strong> ${safeWorkspace}</p>
+                <p style="color:#64748b;font-size:13px">Email confirmation is still pending.</p>
+              </div>
+            </div>
+          `,
+        });
+      } catch (notificationError) {
+        console.error('[SIGNUP OWNER NOTIFICATION ERROR]', notificationError);
+      }
+    }
 
     return NextResponse.json({
       success: true,
